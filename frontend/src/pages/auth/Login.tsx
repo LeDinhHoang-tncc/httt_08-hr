@@ -91,6 +91,10 @@ function Login() {
             />
             </div>
 
+            <div style={{ textAlign: "right" }}>
+                <Link to="/forgot-password">Quên mật khẩu?</Link>
+            </div>
+            
             {error && <p className="error-message">{error}</p>}
 
             <button type="submit" disabled={loading}>

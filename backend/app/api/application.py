@@ -1,6 +1,9 @@
 from datetime import datetime, timezone
 from typing import Annotated, Literal
 from sqlalchemy import select
+from io import BytesIO
+from zipfile import ZIP_DEFLATED, ZipFile
+from pathlib import Path
 
 from fastapi import (
     APIRouter,
@@ -12,7 +15,7 @@ from fastapi import (
     UploadFile,
     status,
 )
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db
@@ -262,6 +265,124 @@ def search_received_applications( db: DbDep, current_user: UserDep, job_id: int 
         total=total,
         page=page,
         page_size=page_size,
+    )
+
+
+@router.get("/received/download-cvs")
+def download_received_cvs( db: DbDep, current_user: UserDep, job_id: int = Query(gt=0), application_status: ApplicationStatusFilter | None = Query(default=None), application_ids: list[int] | None = Query(default=None),):
+    # Chỉ recruiter được tải CV
+    if current_user.role != "recruiter":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Chỉ nhà tuyển dụng mới được tải CV.",
+        )
+
+    # Không cho phép đồng thời chọn ID và lọc trạng thái
+    if application_ids is not None and application_status is not None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Chỉ chọn tải theo danh sách hoặc theo trạng thái.",
+        )
+
+    # Kiểm tra quyền sở hữu tin tuyển dụng
+    job = db.scalar(
+        select(Job).where(
+            Job.id == job_id,
+            Job.created_by == current_user.id,
+        )
+    )
+
+    if job is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Không tìm thấy tin tuyển dụng.",
+        )
+
+    # Loại bỏ ID trùng lặp
+    if application_ids is not None:
+        application_ids = list(dict.fromkeys(application_ids))
+
+        if not application_ids:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Danh sách hồ sơ được chọn không được để trống.",
+            )
+
+    # Lấy toàn bộ hồ sơ theo điều kiện
+    applications = application_service.get_received_applications_for_cv(
+        db=db,
+        recruiter_id=current_user.id,
+        job_id=job_id,
+        application_status=application_status,
+        application_ids=application_ids,
+    )
+
+    # Nếu nhà tuyển dụng chọn ID, phải đảm bảo tất cả đều hợp lệ
+    if application_ids is not None:
+        if len(applications) != len(application_ids):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Một hoặc nhiều hồ sơ không tồn tại hoặc không thuộc tin tuyển dụng này.",
+            )
+
+    if not applications:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Không có hồ sơ phù hợp.",
+        )
+
+    # Đóng gói CV thành ZIP
+    zip_buffer = BytesIO()
+    added_files = 0
+
+    with ZipFile(
+        zip_buffer,
+        mode="w",
+        compression=ZIP_DEFLATED,
+    ) as zip_file:
+
+        for application in applications:
+            if not application.resume_url:
+                continue
+
+            try:
+                file_path = file_service.get_cv_path(
+                    application.resume_url
+                )
+            except (FileNotFoundError, ValueError):
+                continue
+
+            original_name = Path(
+                application.original_filename or file_path.name
+            ).name
+
+            # Thêm ID để tránh trùng tên CV
+            archive_name = f"{application.id}_{original_name}"
+
+            zip_file.write(
+                file_path,
+                arcname=archive_name,
+            )
+
+            added_files += 1
+
+    if added_files == 0:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Không tìm thấy CV hợp lệ để tải.",
+        )
+
+    zip_buffer.seek(0)
+
+    return StreamingResponse(
+        zip_buffer,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": (
+                f'attachment; filename="CV_tin_tuyen_dung_{job_id}.zip"'
+            ),
+            "Cache-Control": "private, no-store",
+        },
     )
 
 

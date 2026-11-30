@@ -84,6 +84,7 @@ function CreateJob() {
 
   return (
     <main className="create-job-page">
+      <Link to="/recruiter/dashboard">Quay lại</Link>
       <h1>Đăng tin tuyển dụng</h1>
 
       <form className="create-job-form" onSubmit={handleSubmit}>
@@ -210,8 +211,6 @@ function CreateJob() {
           <button type="submit" disabled={loading}>
             {loading ? "Đang tạo..." : "Tạo tin tuyển dụng"}
           </button>
-
-          <Link to="/recruiter/dashboard">Quay lại</Link>
         </div>
       </form>
     </main>

@@ -11,7 +11,9 @@ function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
+  const [requestedRole, setRequestedRole] = useState<
+    "candidate" | "recruiter"
+  >("candidate");
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -37,6 +39,7 @@ function Register() {
             full_name: fullName,
             email: email,
             password: password,
+            requested_role: requestedRole,
           }),
         }
       );
@@ -52,7 +55,11 @@ function Register() {
         throw new Error(message);
       }
 
-      setSuccess("Đăng ký tài khoản thành công!");
+      setSuccess(
+        requestedRole === "recruiter"
+          ? "Đăng ký thành công! Yêu cầu trở thành nhà tuyển dụng đang chờ Admin duyệt."
+          : "Đăng ký tài khoản ứng viên thành công!"
+      );
 
       setFullName("");
       setEmail("");
@@ -88,7 +95,20 @@ function Register() {
             maxLength={150}
           />
         </div>
+        <div className="form-group">
+          <label htmlFor="requestedRole">Loại tài khoản</label>
 
+          <select
+            id="requestedRole"
+            value={requestedRole}
+            onChange={(event) =>
+              setRequestedRole(event.target.value as "candidate" | "recruiter")
+            }
+          >
+            <option value="candidate">Ứng viên</option>
+            <option value="recruiter">Nhà tuyển dụng (HR)</option>
+          </select>
+        </div>
         <div className="form-group">
           <label htmlFor="registerEmail">Email</label>
           <input

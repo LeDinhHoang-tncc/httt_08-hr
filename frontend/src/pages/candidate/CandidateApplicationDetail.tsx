@@ -208,6 +208,9 @@ function CandidateApplicationDetail() {
             <h3>{job.title}</h3>
             <p>Công ty: {job.company_name}</p>
             <p>Địa điểm: {job.location}</p>
+            <p>
+              Email nhà tuyển dụng: {job.recruiter_email || "Chưa cập nhật"}
+            </p>
           </>
         ) : (
           <p>Không thể tải thông tin công việc.</p>

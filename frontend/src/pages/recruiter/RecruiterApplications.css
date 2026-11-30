@@ -480,6 +480,214 @@ body:has(.cv-modal-overlay) {
   }
 }
 
+/* ---------- Thanh tải CV hàng loạt ---------- */
+
+.recruiter-cv-download-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  background: #ffffff;
+  border: 1px solid var(--color-border, #e3e8ee);
+  border-radius: 12px;
+}
+
+/* "Chọn tất cả CV đang hiển thị" */
+.recruiter-cv-download-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* "Đã chọn N hồ sơ": đẩy các nút về bên phải khi đủ chỗ */
+.recruiter-cv-download-controls p {
+  margin: 0 auto 0 0;
+  font-size: 0.88rem;
+  color: var(--color-muted, #5b6776);
+}
+
+/* Nút "Tải tất cả CV": nút chính */
+.recruiter-cv-download-controls button {
+  height: 38px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--color-brand, #0e6b5c);
+  border: 1.5px solid var(--color-brand, #0e6b5c);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.recruiter-cv-download-controls button:hover:not(:disabled) {
+  background: var(--color-brand-dark, #0a5247);
+  border-color: var(--color-brand-dark, #0a5247);
+}
+
+/* Nút "Tải CV đã chọn": nút phụ dạng viền */
+.recruiter-cv-download-controls button:nth-of-type(2) {
+  color: var(--color-brand, #0e6b5c);
+  background: transparent;
+}
+
+.recruiter-cv-download-controls button:nth-of-type(2):hover:not(:disabled) {
+  color: var(--color-brand, #0e6b5c);
+  background: var(--color-brand-soft, #e6f2ef);
+  border-color: var(--color-brand, #0e6b5c);
+}
+
+.recruiter-cv-download-controls button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Checkbox dùng chung màu thương hiệu */
+.recruiter-cv-download-controls input[type="checkbox"],
+.recruiter-application-item > label input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--color-brand, #0e6b5c);
+  cursor: pointer;
+}
+
+.recruiter-cv-download-controls input[type="checkbox"]:focus-visible,
+.recruiter-application-item > label input[type="checkbox"]:focus-visible,
+.recruiter-cv-download-controls button:focus-visible {
+  outline: 3px solid rgba(14, 107, 92, 0.35);
+  outline-offset: 2px;
+}
+
+/* ---------- Checkbox "Chọn CV này" ở đầu thẻ ---------- */
+
+.recruiter-application-item > label {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 4px 10px 4px 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-muted, #5b6776);
+  background: var(--color-page, #f6f8fa);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--color-border, #e3e8ee);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.recruiter-application-item > label:hover:has(input:not(:disabled)) {
+  color: var(--color-brand, #0e6b5c);
+  background: var(--color-brand-soft, #e6f2ef);
+}
+
+/* Ứng viên chưa có CV: checkbox bị khóa */
+.recruiter-application-item > label:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.recruiter-application-item > label input:disabled {
+  cursor: not-allowed;
+}
+
+/* Thẻ đã được chọn */
+.recruiter-application-item:has(> label input:checked) {
+  border-color: var(--color-brand, #0e6b5c);
+  box-shadow: 0 0 0 1px var(--color-brand, #0e6b5c);
+}
+
+/* ---------- Xem CV dạng DOCX trong hộp (nội dung do mammoth tạo) ---------- */
+
+.cv-modal-docx {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 32px 40px;
+  font-size: 0.97rem;
+  line-height: 1.7;
+  color: var(--color-text, #1f2a37);
+  background: #ffffff;
+  border: 1px solid var(--color-border, #e3e8ee);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.cv-modal-docx h1,
+.cv-modal-docx h2,
+.cv-modal-docx h3,
+.cv-modal-docx h4,
+.cv-modal-docx h5,
+.cv-modal-docx h6 {
+  margin: 1.4em 0 0.5em;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.cv-modal-docx h1 { font-size: 1.5rem; }
+.cv-modal-docx h2 { font-size: 1.25rem; }
+.cv-modal-docx h3 { font-size: 1.1rem; }
+.cv-modal-docx h4,
+.cv-modal-docx h5,
+.cv-modal-docx h6 { font-size: 1rem; }
+
+.cv-modal-docx > :first-child {
+  margin-top: 0;
+}
+
+.cv-modal-docx p {
+  margin: 0 0 0.8em;
+}
+
+.cv-modal-docx ul,
+.cv-modal-docx ol {
+  margin: 0 0 0.8em;
+  padding-left: 1.5em;
+}
+
+.cv-modal-docx li {
+  margin-bottom: 0.25em;
+}
+
+.cv-modal-docx a {
+  color: var(--color-brand, #0e6b5c);
+  text-decoration: underline;
+}
+
+.cv-modal-docx img {
+  max-width: 100%;
+  height: auto;
+}
+
+.cv-modal-docx table {
+  display: block;
+  max-width: 100%;
+  margin: 0 0 1em;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.cv-modal-docx th,
+.cv-modal-docx td {
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid var(--color-border, #e3e8ee);
+}
+
+.cv-modal-docx th {
+  background: var(--color-page, #f6f8fa);
+  font-weight: 600;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 900px) {
@@ -542,4 +750,27 @@ body:has(.cv-modal-overlay) {
   .cv-modal {
     animation: none;
   }
+}
+
+/* vào trong @media (max-width: 640px) */
+.recruiter-cv-download-controls {
+  padding: 12px 16px;
+}
+
+.recruiter-cv-download-controls p {
+  flex: 0 0 100%;
+  margin: 0;
+}
+
+.recruiter-cv-download-controls button {
+  flex: 1 1 100%;
+}
+
+.cv-modal-docx {
+  padding: 20px 18px;
+}
+/* vào trong @media (prefers-reduced-motion: reduce), phần danh sách selector có transition: none */
+.recruiter-cv-download-controls button,
+.recruiter-application-item > label {
+  transition: none;
 }

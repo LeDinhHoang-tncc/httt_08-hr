@@ -46,14 +46,13 @@ class ApplicationNotHideableError(ApplicationError):
 # Quy tắc chuyển trạng thái (chỉnh theo quy trình tuyển dụng thực tế của bạn)
 # ---------------------------------------------------------------------------
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
-    "submitted": {"reviewing", "interview", "rejected"},
-    "reviewing": {"interview", "accepted", "rejected"},
-    "interview": {"accepted", "rejected"},
+    "submitted": {"reviewing"},
+    "reviewing": {"interview", "rejected"},
+    "interview": set(),
     "accepted": set(),
     "rejected": set(),
     "withdrawn": set(),
 }
-
 # Ứng viên chỉ được rút khi hồ sơ chưa tiến tới phỏng vấn
 WITHDRAWABLE_STATUSES = {"submitted"}
 
@@ -86,14 +85,7 @@ def check_can_apply(db: Session, job_id: int, user_id: int) -> Job:
     return job
 
 
-def create_application(
-    db: Session,
-    data: ApplicationCreate,
-    user_id: int,
-    resume_url: str,
-    original_filename: str | None,
-    uploaded_at: datetime,
-) -> Application:
+def create_application( db: Session, data: ApplicationCreate, user_id: int, resume_url: str, original_filename: str | None, uploaded_at: datetime,) -> Application:
     check_can_apply(db, data.job_id, user_id)
 
     existing = db.scalar(
@@ -144,10 +136,7 @@ def create_application(
 # ---------------------------------------------------------------------------
 # Truy vấn
 # ---------------------------------------------------------------------------
-def get_application_by_id(
-    db: Session,
-    application_id: int,
-) -> Application | None:
+def get_application_by_id( db: Session, application_id: int,) -> Application | None:
     return db.get(Application, application_id)
 
 
@@ -156,12 +145,7 @@ def is_job_owner(db: Session, application: Application, user_id: int) -> bool:
     return job is not None and job.created_by == user_id
 
 
-def _paginate(
-    db: Session,
-    query: Select,
-    page: int,
-    page_size: int,
-) -> tuple[list[Application], int]:
+def _paginate( db: Session, query: Select, page: int, page_size: int,) -> tuple[list[Application], int]:
     count_query = select(func.count()).select_from(
         query.order_by(None).subquery()
     )
@@ -175,14 +159,7 @@ def _paginate(
     return list(db.scalars(query).all()), total
 
 
-def search_applications(
-    db: Session,
-    user_id: int | None = None,
-    job_id: int | None = None,
-    application_status: str | None = None,
-    page: int = 1,
-    page_size: int = 10,
-) -> tuple[list[Application], int]:
+def search_applications( db: Session, user_id: int | None = None, job_id: int | None = None, application_status: str | None = None, page: int = 1, page_size: int = 10,) -> tuple[list[Application], int]:
     """Danh sách hồ sơ của một ứng viên."""
     query = select(Application)
 
@@ -198,14 +175,7 @@ def search_applications(
     return _paginate(db, query, page, page_size)
 
 
-def search_received_applications(
-    db: Session,
-    recruiter_id: int,
-    job_id: int | None = None,
-    application_status: str | None = None,
-    page: int = 1,
-    page_size: int = 10,
-) -> tuple[list[tuple[Application, User, Job]], int]:
+def search_received_applications( db: Session, recruiter_id: int, job_id: int | None = None, application_status: str | None = None, page: int = 1, page_size: int = 10,) -> tuple[list[tuple[Application, User, Job]], int]:
     """Hồ sơ ứng tuyển kèm thông tin ứng viên và tin tuyển dụng."""
 
     query = (
@@ -242,11 +212,35 @@ def search_received_applications(
 
     return rows, total
 
+def get_received_applications_for_cv( db: Session, recruiter_id: int, job_id: int, application_status: str | None = None, application_ids: list[int] | None = None,) -> list[Application]:
+    """Lấy toàn bộ hồ sơ cần tải CV của một tin tuyển dụng."""
 
-def get_submitted_applications_for_job(
-    db: Session,
-    job_id: int,
-) -> list[Application]:
+    query = (
+        select(Application)
+        .join(Job, Job.id == Application.job_id)
+        .where(
+            Job.created_by == recruiter_id,
+            Application.job_id == job_id,
+            Application.hidden_by_candidate.is_(False),
+        )
+    )
+
+    if application_ids is not None:
+        query = query.where(Application.id.in_(application_ids))
+
+    elif application_status is not None:
+        query = query.where(Application.status == application_status)
+
+    return list(
+        db.scalars(
+            query.order_by(
+                Application.created_at.desc(),
+                Application.id.desc(),
+            )
+        ).all()
+    )
+
+def get_submitted_applications_for_job( db: Session, job_id: int,) -> list[Application]:
     """Lấy toàn bộ hồ sơ submitted chưa bị ứng viên ẩn của một tin tuyển dụng."""
 
     query = (
@@ -279,15 +273,7 @@ def normalize_text(value: str | None) -> str:
         if unicodedata.category(char) != "Mn"
     )
 
-def search_all_applications(
-    db: Session,
-    job_id: int | None = None,
-    application_status: str | None = None,
-    keyword: str | None = None,
-    hidden_by_candidate: bool | None = None,
-    page: int = 1,
-    page_size: int = 10,
-):
+def search_all_applications( db: Session, job_id: int | None = None, application_status: str | None = None, keyword: str | None = None, hidden_by_candidate: bool | None = None, page: int = 1, page_size: int = 10,):
     """Admin xem tất cả hồ sơ, bao gồm cả hồ sơ đã bị ẩn."""
 
     query = (
@@ -358,11 +344,7 @@ def search_all_applications(
 # ---------------------------------------------------------------------------
 # Đổi trạng thái
 # ---------------------------------------------------------------------------
-def _change_status(
-    db: Session,
-    application: Application,
-    new_status: str,
-) -> Application:
+def _change_status( db: Session, application: Application, new_status: str,) -> Application:
     application.status = new_status
     try:
         db.commit()
@@ -395,10 +377,7 @@ def update_application_status( db: Session, application: Application, new_status
     return _change_status(db, application, new_status)
 
 
-def withdraw_application(
-    db: Session,
-    application: Application,
-) -> Application:
+def withdraw_application( db: Session, application: Application,) -> Application:
     """Ứng viên tự rút hồ sơ."""
     if application.status not in WITHDRAWABLE_STATUSES:
         raise InvalidStatusTransitionError(
@@ -406,10 +385,7 @@ def withdraw_application(
         )
     return _change_status(db, application, "withdrawn")
 
-def hide_application(
-    db: Session,
-    application: Application,
-) -> Application:
+def hide_application( db: Session, application: Application,) -> Application:
     """Ứng viên ẩn đơn đã được chấp nhận, từ chối hoặc rút."""
     if application.status not in HIDEABLE_STATUSES:
         raise ApplicationNotHideableError()
@@ -426,10 +402,7 @@ def hide_application(
     return application
 
 
-def unhide_application(
-    db: Session,
-    application: Application,
-) -> Application:
+def unhide_application( db: Session, application: Application,) -> Application:
     """Admin khôi phục hồ sơ đã bị ứng viên ẩn."""
     application.hidden_by_candidate = False
 
@@ -450,14 +423,7 @@ def ensure_editable(application: Application) -> None:
         raise ApplicationNotEditableError()
 
 
-def update_application(
-    db: Session,
-    application: Application,
-    cover_letter: str | None = None,
-    new_resume_url: str | None = None,
-    new_original_filename: str | None = None,
-    uploaded_at: datetime | None = None,
-) -> Application:
+def update_application( db: Session, application: Application, cover_letter: str | None = None, new_resume_url: str | None = None, new_original_filename: str | None = None, uploaded_at: datetime | None = None,) -> Application:
     """
     Cập nhật thư xin việc và/hoặc CV.
     - cover_letter=None: giữ nguyên; chuỗi rỗng: xóa thư xin việc.

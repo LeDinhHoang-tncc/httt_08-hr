@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-
+from app.models.user import User
 from sqlalchemy import (
     DateTime,
     ForeignKey,
@@ -11,7 +11,7 @@ from sqlalchemy import (
     func,
     Boolean,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
@@ -81,6 +81,15 @@ class Job(Base):
         nullable=False,
         index=True,
     )
+
+    creator: Mapped["User"] = relationship(
+        "User",
+        foreign_keys=[created_by],
+    )
+
+    @property
+    def recruiter_email(self) -> str:
+        return self.creator.email
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

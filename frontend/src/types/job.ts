@@ -11,6 +11,7 @@ export interface Job {
   status: string;
   is_hidden: boolean;
   created_by: number;
+  recruiter_email: string;
   created_at: string;
   updated_at: string;
 }

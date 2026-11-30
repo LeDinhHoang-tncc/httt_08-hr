@@ -202,7 +202,11 @@ function JobDetail() {
         <h2>Thông tin tuyển dụng</h2>
 
         <p><strong>Địa điểm:</strong> {job.location}</p>
-
+        
+        <p>
+          <strong>Email nhà tuyển dụng:</strong>{" "}
+          {job.recruiter_email || "Chưa cập nhật"}
+        </p>
         <p>
           <strong>Hình thức:</strong>{" "}
           {formatEmploymentType(job.employment_type)}

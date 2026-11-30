@@ -23,7 +23,6 @@ def create_job(db: Session, data: JobCreate, user_id: int) -> Job:
 
     return job
 
-
 def get_job_by_id(db: Session, job_id: int) -> Job | None:
     return db.get(Job, job_id)
 
@@ -40,16 +39,7 @@ def get_public_job_by_id(db: Session, job_id: int) -> Job | None:
 
     return job
 
-def search_jobs(
-    db: Session,
-    keyword: str | None = None,
-    location: str | None = None,
-    employment_type: str | None = None,
-    min_salary: float | None = None,
-    max_salary: float | None = None,
-    page: int = 1,
-    page_size: int = 10,
-) -> tuple[list[Job], int]:
+def search_jobs( db: Session, keyword: str | None = None, location: str | None = None, employment_type: str | None = None, min_salary: float | None = None, max_salary: float | None = None, page: int = 1, page_size: int = 10,) -> tuple[list[Job], int]:
     query = select(Job).where(
         Job.status == "published",
         Job.is_hidden.is_(False),
@@ -97,12 +87,7 @@ def search_jobs(
 
     return jobs, total
 
-
-def update_job(
-    db: Session,
-    job: Job,
-    data: JobUpdate,
-) -> Job:
+def update_job( db: Session, job: Job, data: JobUpdate,) -> Job:
     update_data = data.model_dump(exclude_unset=True)
     # Kết thúc tuyển dụng chỉ đi qua API riêng (complete_job).
     # Tin đã kết thúc tuyển dụng thì không được chỉnh sửa nữa.
@@ -139,7 +124,6 @@ def update_job(
         raise
 
     return job
-
 
 def delete_job(db: Session, job: Job) -> None:
     if job.deleted_at is not None:
@@ -224,7 +208,6 @@ def hide_job(db: Session, job: Job) -> Job:
 
     return job
 
-
 def unhide_job(db: Session, job: Job) -> Job:
     if job.deleted_at is not None:
         raise ValueError("Tin tuyển dụng đã bị xóa.")
@@ -247,15 +230,7 @@ def unhide_job(db: Session, job: Job) -> Job:
 
     return job
 
-def search_managed_jobs(
-    db: Session,
-    created_by: int | None = None,
-    keyword: str | None = None,
-    job_status: str | None = None,
-    is_hidden: bool | None = None,
-    page: int = 1,
-    page_size: int = 10,
-) -> tuple[list[Job], int]:
+def search_managed_jobs( db: Session, created_by: int | None = None, keyword: str | None = None, job_status: str | None = None, is_hidden: bool | None = None, page: int = 1, page_size: int = 10,) -> tuple[list[Job], int]:
     # Dùng cho Recruiter (truyền created_by) và Admin (created_by = None).
     # Tin đã xóa mềm không hiển thị với ai.
     query = select(Job).where(Job.deleted_at.is_(None))
@@ -292,12 +267,7 @@ def search_managed_jobs(
 
     return jobs, total
 
-
-def get_viewable_job_by_id(
-    db: Session,
-    job_id: int,
-    viewer: User | None,
-) -> Job | None:
+def get_viewable_job_by_id( db: Session, job_id: int, viewer: User | None,) -> Job | None:
     # viewer = None nghĩa là khách chưa đăng nhập.
     job = db.get(Job, job_id)
 
@@ -316,12 +286,7 @@ def get_viewable_job_by_id(
 
     return None
 
-def search_deleted_jobs(
-    db: Session,
-    keyword: str | None = None,
-    page: int = 1,
-    page_size: int = 10,
-) -> tuple[list[Job], int]:
+def search_deleted_jobs( db: Session, keyword: str | None = None, page: int = 1, page_size: int = 10,) -> tuple[list[Job], int]:
     """Admin xem danh sách tin tuyển dụng đã xóa mềm."""
 
     query = select(Job).where(Job.deleted_at.is_not(None))
@@ -348,7 +313,6 @@ def search_deleted_jobs(
     jobs = list(db.scalars(query).all())
 
     return jobs, total
-
 
 def restore_deleted_job(db: Session, job: Job) -> Job:
     """Admin khôi phục tin tuyển dụng đã xóa mềm."""

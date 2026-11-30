@@ -2,6 +2,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import "./Header.css";
+import heroImage from "../../assets/hero.png";
 
 function Header() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -16,12 +17,12 @@ function Header() {
     <header className="header">
       <div className="header-container">
         <Link to="/" className="logo">
+          <img src={heroImage} alt="Hero" />
           HR Recruitment
         </Link>
 
         <nav className="nav">
           <Link to="/">Trang chủ</Link>
-          <Link to="/#jobs">Việc làm</Link>
         </nav>
 
         <div className="auth-buttons">
@@ -30,6 +31,9 @@ function Header() {
               <span className="user-name">
                 Xin chào, {user.full_name}
               </span>
+              <Link to="/account/change-password">
+                Đổi mật khẩu
+              </Link>
               {user.role === "candidate" && (
               <Link to="/candidate/dashboard" className="btn-dashboard">
                   Dashboard ứng viên

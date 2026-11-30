@@ -6,12 +6,13 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, get_db
 from app.models.user import User
 from app.schemas.user import (
+    ChangePassword,
     TokenResponse,
     UserLogin,
     UserRegister,
     UserResponse,
 )
-from app.services.auth_service import login_user, register_user, request_recruiter_access
+from app.services.auth_service import change_user_password,login_user, register_user, request_recruiter_access
 
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
@@ -100,5 +101,27 @@ def submit_recruiter_request(
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        )
+
+@router.patch("/change-password")
+def change_password(
+    data: ChangePassword,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        change_user_password(
+            db=db,
+            user=current_user,
+            current_password=data.current_password,
+            new_password=data.new_password,
+        )
+
+        return {"message": "Đổi mật khẩu thành công."}
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         )

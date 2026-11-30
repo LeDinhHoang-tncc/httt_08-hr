@@ -180,6 +180,44 @@ export async function downloadApplicationCV(
   return response.blob();
 }
 
+
+// Tải nhiều CV của một tin tuyển dụng dưới dạng ZIP
+export async function downloadReceivedCVs(params: {
+  jobId: number;
+  applicationStatus?: ApplicationStatus;
+  applicationIds?: number[];
+}): Promise<Blob> {
+  const query = new URLSearchParams();
+
+  query.append("job_id", String(params.jobId));
+
+  if (params.applicationStatus) {
+    query.append("application_status", params.applicationStatus);
+  }
+
+  params.applicationIds?.forEach((id) => {
+    query.append("application_ids", String(id));
+  });
+
+  const response = await fetch(
+    `${API_URL}/applications/received/download-cvs?${query.toString()}`,
+    {
+      headers: getAuthHeaders(),
+    }
+  );
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+
+    throw new Error(
+      errorData?.detail || "Không thể tải các CV đã chọn."
+    );
+  }
+
+  return response.blob();
+}
+
+
 // Chỉnh sửa đơn ứng tuyển
 export async function updateApplication(
   applicationId: number,

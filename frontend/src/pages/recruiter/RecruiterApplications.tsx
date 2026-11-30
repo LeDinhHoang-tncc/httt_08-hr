@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import mammoth from "mammoth";
+import DOMPurify from "dompurify";
 
 import {
   getReceivedApplications,
   downloadApplicationCV,
   updateApplicationStatus,
+  downloadReceivedCVs,
   type ReceivedApplication,
   type ApplicationStatus,
 } from "../../services/applicationService";
@@ -25,32 +28,32 @@ function getStatusLabel(status: ApplicationStatus): string {
 }
 
 function getNextStatuses(
-  status: ApplicationStatus
-): { value: "reviewing" | "interview" | "accepted" | "rejected"; label: string }[] {
-  const nextStatuses: Record<
-    ApplicationStatus,
-    { value: "reviewing" | "interview" | "accepted" | "rejected"; label: string }[]
-  > = {
-    submitted: [
-      { value: "reviewing", label: "Đang xem xét" },
-      { value: "interview", label: "Phỏng vấn" },
-      { value: "rejected", label: "Bị từ chối" },
-    ],
-    reviewing: [
-      { value: "interview", label: "Phỏng vấn" },
-      { value: "accepted", label: "Được chấp nhận" },
-      { value: "rejected", label: "Bị từ chối" },
-    ],
-    interview: [
-      { value: "accepted", label: "Được chấp nhận" },
-      { value: "rejected", label: "Bị từ chối" },
-    ],
-    accepted: [],
-    rejected: [],
-    withdrawn: [],
-  };
+    status: ApplicationStatus
+  ): {
+    value: "reviewing" | "interview" | "accepted" | "rejected";
+    label: string;
+  }[] {
+    const nextStatuses: Record<
+      ApplicationStatus,
+      {
+        value: "reviewing" | "interview" | "accepted" | "rejected";
+        label: string;
+      }[]
+    > = {
+      submitted: [
+        { value: "reviewing", label: "Đang xem xét" },
+      ],
+      reviewing: [
+        { value: "interview", label: "Phỏng vấn" },
+        { value: "rejected", label: "Bị từ chối" },
+      ],
+      interview: [],
+      accepted: [],
+      rejected: [],
+      withdrawn: [],
+    };
 
-  return nextStatuses[status];
+    return nextStatuses[status];
 }
 
 function RecruiterApplications() {
@@ -61,12 +64,28 @@ function RecruiterApplications() {
   const [error, setError] = useState("");
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | "" >("");
   const [cvUrl, setCvUrl] = useState<string | null>(null);
+  const [cvHtml, setCvHtml] = useState<string | null>(null);
   const [cvLoading, setCvLoading] = useState(false);
   const [cvError, setCvError] = useState("");
   const [selectedApplication, setSelectedApplication] = useState<ReceivedApplication | null>(null);
   const [updatingApplicationId, setUpdatingApplicationId] = useState<number | null>(null);
   const [actionError, setActionError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedApplicationIds, setSelectedApplicationIds] = useState<number[]>([]);
+  const [downloadingCVs, setDownloadingCVs] = useState(false);
+  const filteredApplications = applications.filter((application) => {
+    const keyword = searchTerm.trim().toLowerCase();
+
+    if (!keyword) return true;
+
+    return (
+      application.candidate.full_name.toLowerCase().includes(keyword) ||
+      application.candidate.email.toLowerCase().includes(keyword) ||
+      application.job.title.toLowerCase().includes(keyword) ||
+      application.job.company_name.toLowerCase().includes(keyword)
+    );
+  });
 
 
   const handleViewCV = async (application: ReceivedApplication) => {
@@ -74,9 +93,11 @@ function RecruiterApplications() {
       setCvError("Ứng viên chưa tải CV lên.");
       return;
     }
+
     try {
       setCvLoading(true);
       setCvError("");
+      setCvHtml(null);
       setSelectedApplication(application);
 
       if (cvUrl) {
@@ -86,18 +107,108 @@ function RecruiterApplications() {
 
       const blob = await downloadApplicationCV(application.id);
 
-      if (blob.type !== "application/pdf") {
-        throw new Error("Hiện tại chỉ hỗ trợ xem trực tiếp file PDF.");
-      }
+      const filename = application.original_filename?.toLowerCase() || "";
 
-      const url = window.URL.createObjectURL(blob);
-      setCvUrl(url);
+      // Xem trực tiếp PDF
+      if (filename.endsWith(".pdf") || blob.type === "application/pdf") {
+        const url = window.URL.createObjectURL(blob);
+        setCvUrl(url);
+      }
+      // Xem trực tiếp DOCX
+      else if (
+        filename.endsWith(".docx") ||
+        blob.type ===
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ) {
+        const arrayBuffer = await blob.arrayBuffer();
+
+        const result = await mammoth.convertToHtml({ arrayBuffer });
+
+        const safeHtml = DOMPurify.sanitize(result.value);
+
+        setCvHtml(safeHtml);
+      } else {
+        throw new Error("Định dạng CV chưa được hỗ trợ xem trực tiếp.");
+      }
     } catch (err) {
       setCvError(
         err instanceof Error ? err.message : "Không thể hiển thị CV."
       );
     } finally {
       setCvLoading(false);
+    }
+  };
+
+  // Chọn hoặc bỏ chọn một hồ sơ
+  const handleToggleApplication = (applicationId: number) => {
+    setSelectedApplicationIds((prev) =>
+      prev.includes(applicationId)
+        ? prev.filter((id) => id !== applicationId)
+        : [...prev, applicationId]
+    );
+  };
+
+  // Chọn tất cả CV đang hiển thị
+  const handleToggleAllApplications = () => {
+    const visibleIds = applications
+      .filter((application) => application.resume_url)
+      .map((application) => application.id);
+
+    const allSelected = visibleIds.every((id) =>
+      selectedApplicationIds.includes(id)
+    );
+
+    setSelectedApplicationIds((prev) =>
+      allSelected
+        ? prev.filter((id) => !visibleIds.includes(id))
+        : [...new Set([...prev, ...visibleIds])]
+    );
+  };
+
+  // Tải CV theo trạng thái hoặc theo danh sách đã chọn
+  const handleDownloadCVs = async (selectedOnly: boolean) => {
+    if (!jobId) return;
+
+    if (selectedOnly && selectedApplicationIds.length === 0) {
+      setActionError("Vui lòng chọn ít nhất một hồ sơ có CV.");
+      return;
+    }
+
+    try {
+      setDownloadingCVs(true);
+      setActionError("");
+      setSuccessMessage("");
+
+      const blob = await downloadReceivedCVs({
+        jobId: Number(jobId),
+        ...(selectedOnly
+          ? { applicationIds: selectedApplicationIds }
+          : { applicationStatus: statusFilter || undefined }),
+      });
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `CV_tin_tuyen_dung_${jobId}.zip`;
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      window.URL.revokeObjectURL(url);
+
+      setSuccessMessage("Đã tạo yêu cầu tải file ZIP chứa CV thành công.");
+
+      if (selectedOnly) {
+        setSelectedApplicationIds([]);
+      }
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Không thể tải các CV."
+      );
+    } finally {
+      setDownloadingCVs(false);
     }
   };
 
@@ -174,8 +285,8 @@ function RecruiterApplications() {
       <header className="recruiter-applications-header">
         <h1>Danh sách đơn ứng tuyển</h1>
 
-        <Link to="/recruiter/dashboard">
-          Quay lại trang quản lý
+        <Link to="/recruiter/jobs">
+          Quay lại trang quản lý tin tuyển dụng
         </Link>
       </header>
 
@@ -201,6 +312,56 @@ function RecruiterApplications() {
         </select>
       </section>
 
+      <section className="recruiter-applications-search">
+        <input
+          type="text"
+          placeholder="Tìm theo tên ứng viên, email, công việc hoặc công ty..."
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+        />
+      </section>
+
+      {!loading && !error && applications.length > 0 && (
+        <section className="recruiter-cv-download-controls">
+          <label>
+            <input
+              type="checkbox"
+              checked={
+                applications.filter((app) => app.resume_url).length > 0 &&
+                applications
+                  .filter((app) => app.resume_url)
+                  .every((app) => selectedApplicationIds.includes(app.id))
+              }
+              onChange={handleToggleAllApplications}
+            />
+            Chọn tất cả CV đang hiển thị
+          </label>
+
+          <p>Đã chọn {selectedApplicationIds.length} hồ sơ</p>
+
+          <button
+            type="button"
+            onClick={() => handleDownloadCVs(false)}
+            disabled={downloadingCVs}
+          >
+            {downloadingCVs
+              ? "Đang tải..."
+              : statusFilter
+                ? `Tải tất cả CV - ${getStatusLabel(statusFilter)}`
+                : "Tải tất cả CV"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleDownloadCVs(true)}
+            disabled={downloadingCVs || selectedApplicationIds.length === 0}
+          >
+            Tải CV đã chọn ({selectedApplicationIds.length})
+          </button>
+        </section>
+      )}
+
+
       {loading && <p>Đang tải danh sách đơn ứng tuyển...</p>}
 
       {error && <p className="error-message">{error}</p>}
@@ -214,18 +375,32 @@ function RecruiterApplications() {
       )}
 
       {!loading && !error && applications.length === 0 && (
-        <p>Chưa có đơn ứng tuyển phù hợp.</p>
+          <p>
+            {searchTerm.trim()
+              ? "Không tìm thấy hồ sơ ứng tuyển phù hợp."
+              : "Chưa có đơn ứng tuyển phù hợp."}
+          </p>
       )}
 
       {!loading && !error && applications.length > 0 && (
         <section className="recruiter-application-list">
           <p>Tổng số đơn: {applications.length}</p>
 
-          {applications.map((application: ReceivedApplication) => (
+          {filteredApplications.map((application: ReceivedApplication) => (
             <article
               className="recruiter-application-item"
               key={application.id}
             >
+              <label>
+                <input
+                  type="checkbox"
+                  checked={selectedApplicationIds.includes(application.id)}
+                  disabled={!application.resume_url || downloadingCVs}
+                  onChange={() => handleToggleApplication(application.id)}
+                />
+                Chọn CV này
+              </label>
+
               <h2>{application.candidate.full_name}</h2>
 
               <p>Email: {application.candidate.email}</p>
@@ -326,6 +501,7 @@ function RecruiterApplications() {
                   }
 
                   setCvUrl(null);
+                  setCvHtml(null);
                   setSelectedApplication(null);
                   setCvError("");
                 }}
@@ -346,6 +522,12 @@ function RecruiterApplications() {
                   src={cvUrl}
                   title={`CV của ${selectedApplication.candidate.full_name}`}
                   className="cv-modal-frame"
+                />
+              )}
+              {cvHtml && (
+                <div
+                  className="cv-modal-docx"
+                  dangerouslySetInnerHTML={{ __html: cvHtml }}
                 />
               )}
             </div>

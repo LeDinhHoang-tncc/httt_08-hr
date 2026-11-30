@@ -6,6 +6,8 @@ import AuthLayout from "./layouts/AuthLayout";
 
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
+import ChangePassword from "./pages/auth/ChangePassword";
+import ForgotPassword from "./pages/auth/ForgotPassword";
 
 // import "./App.css";
 import JobDetail from "./pages/public/JobDetail";
@@ -234,50 +236,53 @@ function HomePage() {
 
 function App() {
   return (
-<Routes>
-  {/* Layout chính */}
-  <Route element={<MainLayout />}>
-    <Route path="/" element={<HomePage />} />
-    <Route path="/jobs/:jobId" element={<JobDetail />} />
+    <Routes>
+      {/* Layout chính */}
+      <Route element={<MainLayout />}>
+    
+        <Route path="/" element={<HomePage />} />
+        <Route path="/jobs/:jobId" element={<JobDetail />} />
 
-    {/* Các trang cần đăng nhập */}
-    <Route element={<ProtectedRoute allowedRoles={["candidate"]} />}>
-      <Route
-        path="/candidate/dashboard"
-        element={<CandidateDashboard />}
-      />
-      <Route
-        path="/candidate/applications/:applicationId"
-        element={<CandidateApplicationDetail />}
-      />
-    </Route>
-    {/* Các trang dành cho nhà tuyển dụng */}
-    <Route element={<ProtectedRoute allowedRoles={["recruiter"]} />}>
-      <Route path="/recruiter/dashboard" element={<RecruiterDashboard />}/>
-      <Route path="/recruiter/jobs" element={<RecruiterJobs />} />
-      <Route path="/recruiter/jobs/create" element={<CreateJob />}/>
-      <Route path="/recruiter/jobs/:jobId/edit" element={<EditJob />}/>
-      <Route path="/recruiter/jobs/:jobId/applications" element={<RecruiterApplications />}/>
-      <Route path="/recruiter/jobs/:jobId/applications/:applicationId" element={<RecruiterApplicationDetail />}/>
-      <Route path="/recruiter/interviews" element={<RecruiterInterviews />}/>
-    </Route>
-    {/* Các trang dành cho Admin */}
-    <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-      <Route path="/admin/dashboard" element={<AdminDashboard />}/>
-      <Route path="/admin/users" element={<AdminUsers />}/>
-      <Route path="/admin/recruiter-requests" element={<AdminRecruiterRequests />}/>
-      <Route path="/admin/jobs" element={<AdminJobs />} />
-      <Route path="/admin/deleted-jobs" element={<AdminDeletedJobs />}/>
-      <Route path="/admin/applications" element={<AdminApplications />}/>
-    </Route>
-  </Route>
+        {/*không ccaanf đăng nhập */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/account/change-password" element={<ChangePassword />}/>
+        </Route>
+        
+        {/* Các trang cần đăng nhập */}
+        <Route element={<ProtectedRoute allowedRoles={["candidate"]} />}>
+          <Route path="/candidate/dashboard" element={<CandidateDashboard />}/>
+          <Route path="/candidate/applications/:applicationId" element={<CandidateApplicationDetail />} />
+        </Route>
 
-  {/* Layout xác thực */}
-  <Route element={<AuthLayout />}>
-    <Route path="/login" element={<Login />} />
-    <Route path="/register" element={<Register />} />
-    </Route>
-  </Routes>
+        {/* Các trang dành cho nhà tuyển dụng */}
+        <Route element={<ProtectedRoute allowedRoles={["recruiter"]} />}>
+          <Route path="/recruiter/dashboard" element={<RecruiterDashboard />}/>
+          <Route path="/recruiter/jobs" element={<RecruiterJobs />} />
+          <Route path="/recruiter/jobs/create" element={<CreateJob />}/>
+          <Route path="/recruiter/jobs/:jobId/edit" element={<EditJob />}/>
+          <Route path="/recruiter/jobs/:jobId/applications" element={<RecruiterApplications />}/>
+          <Route path="/recruiter/jobs/:jobId/applications/:applicationId" element={<RecruiterApplicationDetail />}/>
+          <Route path="/recruiter/interviews" element={<RecruiterInterviews />}/>
+        </Route>
+        
+        {/* Các trang dành cho Admin */}
+        <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+          <Route path="/admin/dashboard" element={<AdminDashboard />}/>
+          <Route path="/admin/users" element={<AdminUsers />}/>
+          <Route path="/admin/recruiter-requests" element={<AdminRecruiterRequests />}/>
+          <Route path="/admin/jobs" element={<AdminJobs />} />
+          <Route path="/admin/deleted-jobs" element={<AdminDeletedJobs />}/>
+          <Route path="/admin/applications" element={<AdminApplications />}/>
+        </Route>
+      </Route>
+
+      {/* Layout xác thực */}
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+      </Route>
+    </Routes>
   );
 }
 

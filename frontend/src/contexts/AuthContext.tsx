@@ -13,6 +13,7 @@ interface User {
   full_name: string;
   role: string;
   is_active: boolean;
+  recruiter_status: "not_requested" | "pending" | "approved" | "rejected";
 }
 
 interface AuthContextType {
@@ -21,6 +22,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (token: string) => Promise<void>;
   logout: () => void;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -51,6 +53,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (token: string) => {
     localStorage.setItem("access_token", token);
+    await fetchCurrentUser(token);
+  };
+
+  const refreshUser = async () => {
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+      setUser(null);
+      return;
+    }
+
     await fetchCurrentUser(token);
   };
 
@@ -89,6 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: user !== null,
         login,
         logout,
+        refreshUser,
       }}
     >
       {children}

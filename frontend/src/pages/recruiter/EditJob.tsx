@@ -157,15 +157,17 @@ function EditJob() {
         <p className="error-message">
           {error || "Không tìm thấy tin tuyển dụng."}
         </p>
-        <Link to="/recruiter/dashboard">Quay lại</Link>
+        <Link to="/recruiter/jobs">Quay lại</Link>
       </main>
     );
   }
 
   return (
     <main className="edit-job-page">
+      <div className="edit-job-actions">
+          <Link to="/recruiter/jobs">Quay lại</Link>
+      </div>
       <h1>Chỉnh sửa tin tuyển dụng</h1>
-
       <form className="edit-job-form" onSubmit={handleSubmit}>
         <div>
           <label htmlFor="title">Tiêu đề công việc</label>
@@ -290,13 +292,10 @@ function EditJob() {
         </div>
 
         {error && <p className="error-message">{error}</p>}
-
         <div className="edit-job-actions">
           <button type="submit" disabled={saving}>
             {saving ? "Đang lưu..." : "Lưu thay đổi"}
           </button>
-
-          <Link to="/recruiter/dashboard">Quay lại</Link>
         </div>
       </form>
     </main>

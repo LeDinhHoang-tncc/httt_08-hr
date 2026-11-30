@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { getManagedJobs } from "../../services/jobService";
 import { getReceivedApplications, type ReceivedApplication, } from "../../services/applicationService";
@@ -120,6 +121,8 @@ function RecruiterInterviews() {
       Record<number, InterviewResult>
     >({});
 
+    const [candidateSearch, setCandidateSearch] = useState("");
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -195,6 +198,23 @@ function RecruiterInterviews() {
             ? previous.filter((id) => id !== applicationId)
             : [...previous, applicationId]
         );
+    };
+
+    // Đóng form và xóa toàn bộ dữ liệu đã chọn
+    const handleCloseCreateForm = () => {
+      setShowCreateForm(false);
+      setSelectedApplicationIds([]);
+      setCreateError("");
+
+      setInterviewForm({
+        title: "",
+        start_time: "",
+        end_time: "",
+        interview_type: "online",
+        location: "",
+        meeting_url: "",
+        notes: "",
+      });
     };
 
   // Lấy lịch sử phỏng vấn của riêng một ứng viên
@@ -358,7 +378,34 @@ function RecruiterInterviews() {
         setCreateError("Vui lòng chọn ít nhất một ứng viên.");
         return;
       }
+      // Kiểm tra ứng viên có thuộc nhiều công việc khác nhau không
+      const selectedApplications = applications.filter((application) =>
+        selectedApplicationIds.includes(application.id)
+      );
 
+      const selectedJobIds = new Set(
+        selectedApplications.map((application) => application.job_id)
+      );
+
+      if (selectedJobIds.size > 1) {
+        setSelectedApplicationIds([]);
+
+        setInterviewForm({
+          title: "",
+          start_time: "",
+          end_time: "",
+          interview_type: "online",
+          location: "",
+          meeting_url: "",
+          notes: "",
+        });
+
+        setCreateError(
+          "Không thể tạo lịch cho ứng viên thuộc nhiều công việc khác nhau. Vui lòng chọn lại."
+        );
+
+        return;
+      }
       if (!interviewForm.title.trim()) {
         setCreateError("Vui lòng nhập tiêu đề buổi phỏng vấn.");
         return;
@@ -494,11 +541,24 @@ function RecruiterInterviews() {
         (application) => application.status === "interview"
       )
     : [];
+  
+  const filteredSelectedApplications = selectedApplications.filter(
+    (application) => {
+      const keyword = candidateSearch.trim().toLowerCase();
 
+      return (
+        application.candidate.full_name.toLowerCase().includes(keyword) ||
+        application.candidate.email.toLowerCase().includes(keyword)
+      );
+    }
+  );
 
   return (
     <main className="recruiter-interviews">
       <header className="interviews-header">
+        <Link to="/recruiter/dashboard" className="btn-job-secondary">
+          ← Quay lại Dashboard
+        </Link>
         <h1>Quản lý lịch phỏng vấn</h1>
         <p>Quản lý ứng viên và lịch phỏng vấn theo từng công việc.</p>
       </header>
@@ -551,7 +611,10 @@ function RecruiterInterviews() {
       {selectedJob && (
         <div
           className="interview-modal-overlay"
-          onClick={() => setSelectedJob(null)}
+          onClick={() => {
+            handleCloseCreateForm();
+            setSelectedJob(null);
+          }}
         >
           <section
             className="interview-modal"
@@ -570,7 +633,10 @@ function RecruiterInterviews() {
 
               <button
                 type="button"
-                onClick={() => setSelectedJob(null)}
+                onClick={() => {
+                  handleCloseCreateForm();
+                  setSelectedJob(null);
+                }}
               >
                 Đóng
               </button>
@@ -696,7 +762,7 @@ function RecruiterInterviews() {
                 <div className="interview-form-actions">
                   <button
                     type="button"
-                    onClick={() => setShowCreateForm(false)}
+                    onClick={handleCloseCreateForm}
                     disabled={creating}
                   >
                     Đóng form
@@ -772,7 +838,9 @@ function RecruiterInterviews() {
 
                               {candidate.status === "scheduled" && (
                                 <div>
-                                  <label>Kết quả đánh giá:</label>
+                                  <label>
+                                    Kết quả đánh giá:
+                                  </label>
 
                                   <select
                                     value={evaluationResults[candidate.application_id] ?? ""}
@@ -841,18 +909,30 @@ function RecruiterInterviews() {
                 Ứng viên đang trong quy trình phỏng vấn (
                 {selectedApplications.length})
                 </h3>
+                
+                <input
+                  type="text"
+                  placeholder="Tìm theo tên hoặc email ứng viên..."
+                  value={candidateSearch}
+                  onChange={(e) => setCandidateSearch(e.target.value)}
+                />
 
                 {selectedApplicationIds.length > 0 && (
                 <button type="button" onClick={() => { setCreateError(""); setShowCreateForm(true);}}>
                     Tạo lịch phỏng vấn
                 </button>
                 )}
-
+            
               {selectedApplications.length === 0 && (
                 <p>Hiện không có ứng viên nào đang ở trạng thái phỏng vấn.</p>
               )}
 
-                {selectedApplications.map((application) => {
+              {selectedApplications.length > 0 &&
+                filteredSelectedApplications.length === 0 && (
+                  <p>Không tìm thấy ứng viên phù hợp.</p>
+              )}
+              
+                {filteredSelectedApplications.map((application) => {
                     const activeSession = getActiveSession(application.id);
                     const history = getCandidateInterviewHistory(application.id);
                     const isHistoryExpanded = expandedHistory === application.id;

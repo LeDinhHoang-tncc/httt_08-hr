@@ -78,5 +78,6 @@ class JobResponse(BaseModel):
     status: str
     is_hidden: bool
     created_by: int
+    recruiter_email: str
     created_at: datetime
     updated_at: datetime

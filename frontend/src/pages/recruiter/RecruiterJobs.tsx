@@ -27,6 +27,11 @@ function RecruiterJobs() {
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
   const [completingId, setCompletingId] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<
+    "draft" | "published" | "completed"
+  >("published");
+
+  const [searchTerm, setSearchTerm] = useState("");
 
   // Hành động đang chờ người dùng xác nhận trong hộp thoại
   const [pendingAction, setPendingAction] = useState<{
@@ -79,6 +84,19 @@ function RecruiterJobs() {
     }
   };
 
+  const filteredJobs = jobs.filter((job) => {
+    const matchesStatus = job.status === activeTab;
+
+    const keyword = searchTerm.trim().toLowerCase();
+
+    const matchesSearch =
+      job.title.toLowerCase().includes(keyword) ||
+      job.company_name.toLowerCase().includes(keyword) ||
+      job.location.toLowerCase().includes(keyword);
+
+    return matchesStatus && matchesSearch;
+  });
+
   const handleDeleteJob = async (jobId: number) => {
     try {
       setActionError("");
@@ -117,8 +135,12 @@ function RecruiterJobs() {
     <main className="recruiter-jobs-page">
 
       <section className="recruiter-jobs">
-        <h1>Tin tuyển dụng của tôi</h1>
+        <Link to="/recruiter/dashboard" className="btn-job-secondary">
+          ← Quay lại Dashboard
+        </Link>
 
+        <h1>Tin tuyển dụng của tôi</h1>
+        
         {loading && <p>Đang tải danh sách tin tuyển dụng...</p>}
 
         {error && <p className="error-message">{error}</p>}
@@ -126,92 +148,137 @@ function RecruiterJobs() {
         {actionError && (
           <p className="error-message">{actionError}</p>
         )}
+        {!loading && !error && (
+          <>
+            {/* Thanh tìm kiếm */}
+            <div className="recruiter-job-search">
+              <input
+                type="text"
+                placeholder="Tìm kiếm theo tên tin, công ty hoặc địa điểm..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
 
-        {!loading && !error && jobs.length === 0 && (
-          <p>Bạn chưa có tin tuyển dụng nào.</p>
-        )}
+            {/* Ba tab trạng thái */}
+            <div className="recruiter-job-tabs">
+              <button
+                type="button"
+                className={activeTab === "published" ? "active" : ""}
+                onClick={() => setActiveTab("published")}
+              >
+                Đang tuyển (
+                {jobs.filter((job) => job.status === "published").length})
+              </button>
+              
+              <button
+                type="button"
+                className={activeTab === "draft" ? "active" : ""}
+                onClick={() => setActiveTab("draft")}
+              >
+                Nháp ({jobs.filter((job) => job.status === "draft").length})
+              </button>
 
-        {!loading && !error && jobs.length > 0 && (
-          <div className="recruiter-job-list">
-            {jobs.map((job) => (
-              <article className="recruiter-job-item" key={job.id}>
-                <div className="job-item-head">
-                  <h3>{job.title}</h3>
+              <button
+                type="button"
+                className={activeTab === "completed" ? "active" : ""}
+                onClick={() => setActiveTab("completed")}
+              >
+                Kết thúc (
+                {jobs.filter((job) => job.status === "completed").length})
+              </button>
+            </div>
 
-                  <span className={`job-status job-status--${job.status}`}>
-                    {getJobStatusLabel(job.status)}
-                  </span>
-                </div>
+            {/* Danh sách tin đã lọc */}
+            {filteredJobs.length === 0 ? (
+              <p>
+                {searchTerm.trim()
+                  ? "Không tìm thấy tin tuyển dụng phù hợp."
+                  : "Không có tin tuyển dụng trong trạng thái này."}
+              </p>
+            ) : (
+              <div className="recruiter-job-list">
+                {filteredJobs.map((job) => (
+                  <article className="recruiter-job-item" key={job.id}>
+                    <div className="job-item-head">
+                      <h3>{job.title}</h3>
 
-                <dl className="job-meta">
-                  <div>
-                    <dt>Công ty</dt>
-                    <dd>{job.company_name}</dd>
-                  </div>
+                      <span className={`job-status job-status--${job.status}`}>
+                        {getJobStatusLabel(job.status)}
+                      </span>
+                    </div>
 
-                  <div>
-                    <dt>Địa điểm</dt>
-                    <dd>{job.location}</dd>
-                  </div>
+                    <dl className="job-meta">
+                      <div>
+                        <dt>Công ty</dt>
+                        <dd>{job.company_name}</dd>
+                      </div>
 
-                  <div>
-                    <dt>Ngày tạo</dt>
-                    <dd>
-                      {new Date(job.created_at).toLocaleDateString("vi-VN")}
-                    </dd>
-                  </div>
-                </dl>
+                      <div>
+                        <dt>Địa điểm</dt>
+                        <dd>{job.location}</dd>
+                      </div>
 
-                {job.is_hidden && (
-                  <p className="job-hidden-warning">
-                    Tin tuyển dụng đang bị Admin ẩn.
-                    Tin này hiện không hiển thị công khai trên trang chủ.
-                  </p>
-                )}
+                      <div>
+                        <dt>Ngày tạo</dt>
+                        <dd>
+                          {new Date(job.created_at).toLocaleDateString("vi-VN")}
+                        </dd>
+                      </div>
+                    </dl>
 
-                <div className="job-item-actions">
-                  <div className="job-actions-main">
-                    <Link
-                      to={`/recruiter/jobs/${job.id}/applications`}
-                      className="btn-job-primary"
-                    >
-                      Xem đơn ứng tuyển
-                    </Link>
-
-                    <Link
-                      to={`/recruiter/jobs/${job.id}/edit`}
-                      className="btn-job-secondary"
-                    >
-                      Chỉnh sửa
-                    </Link>
-                  </div>
-
-                  <div className="job-actions-danger">
-                    {job.status !== "completed" && (
-                      <button
-                        type="button"
-                        className="btn-job-complete"
-                        disabled={completingId !== null}
-                        onClick={() => setPendingAction({ type: "complete", job })}
-                      >
-                        {completingId === job.id
-                          ? "Đang xử lý..."
-                          : "Kết thúc tuyển dụng"}
-                      </button>
+                    {job.is_hidden && (
+                      <p className="job-hidden-warning">
+                        Tin tuyển dụng đang bị Admin ẩn.
+                        Tin này hiện không hiển thị công khai trên trang chủ.
+                      </p>
                     )}
 
-                    <button
-                      type="button"
-                      className="btn-job-delete"
-                      onClick={() => setPendingAction({ type: "delete", job })}
-                    >
-                      Xóa tin
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                    <div className="job-item-actions">
+                      <div className="job-actions-main">
+                        <Link
+                          to={`/recruiter/jobs/${job.id}/applications`}
+                          className="btn-job-primary"
+                        >
+                          Xem đơn ứng tuyển
+                        </Link>
+
+                        <Link
+                          to={`/recruiter/jobs/${job.id}/edit`}
+                          className="btn-job-secondary"
+                        >
+                          Chỉnh sửa
+                        </Link>
+                      </div>
+
+                      <div className="job-actions-danger">
+                        {job.status !== "completed" && (
+                          <button
+                            type="button"
+                            className="btn-job-complete"
+                            disabled={completingId !== null}
+                            onClick={() => setPendingAction({ type: "complete", job })}
+                          >
+                            {completingId === job.id
+                              ? "Đang xử lý..."
+                              : "Kết thúc tuyển dụng"}
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          className="btn-job-delete"
+                          onClick={() => setPendingAction({ type: "delete", job })}
+                        >
+                          Xóa tin
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </section>
 

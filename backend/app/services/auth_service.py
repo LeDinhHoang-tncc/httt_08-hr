@@ -94,3 +94,28 @@ def request_recruiter_access(db: Session, user: User) -> User:
         raise
 
     return user
+
+def change_user_password(
+    db: Session,
+    user: User,
+    current_password: str,
+    new_password: str,
+) -> User:
+    """Đổi mật khẩu cho tài khoản đang đăng nhập."""
+
+    if not verify_password(current_password, user.hashed_password):
+        raise ValueError("Mật khẩu hiện tại không chính xác.")
+
+    if current_password == new_password:
+        raise ValueError("Mật khẩu mới phải khác mật khẩu hiện tại.")
+
+    user.hashed_password = hash_password(new_password)
+
+    try:
+        db.commit()
+        db.refresh(user)
+    except Exception:
+        db.rollback()
+        raise
+
+    return user
