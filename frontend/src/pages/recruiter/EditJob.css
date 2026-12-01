@@ -1,24 +1,74 @@
 /* Dùng các biến màu khai báo trong Header.css */
 
-/* ---------- Thẻ chỉnh sửa tin tuyển dụng ---------- */
+/* ---------- Thẻ trang chỉnh sửa ---------- */
 
 .edit-job-page {
   width: 100%;
   max-width: 760px;
   margin: 32px auto 56px; /* footer tự dính đáy nhờ margin-top:auto */
-  padding: 36px 44px 40px;
+  padding: 32px 44px 40px;
   background: #ffffff;
   border: 1px solid var(--color-border, #e3e8ee);
-  border-radius: 14px;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04),
+    0 8px 24px rgba(16, 24, 40, 0.05);
   color: var(--color-text, #1f2a37);
 }
 
+/* ---------- Đầu trang ---------- */
+
+.edit-job-page .page-header {
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-border, #e3e8ee);
+}
+
+.edit-job-page .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 4px 10px 4px 6px;
+  margin-left: -6px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--color-muted, #5b6776);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.edit-job-page .back-link::before {
+  content: "\2190";
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.edit-job-page .back-link:hover {
+  color: var(--color-brand, #0e6b5c);
+  background: var(--color-brand-soft, #e6f2ef);
+}
+
 .edit-job-page h1 {
-  margin: 0 0 24px;
-  font-size: 1.6rem;
+  margin: 0;
+  font-size: 1.7rem;
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: -0.02em;
+}
+
+.edit-job-page .page-subtitle {
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-muted, #5b6776);
+}
+
+.edit-job-page .loading-text {
+  margin: 0;
+  padding: 24px 0;
+  text-align: center;
+  color: var(--color-muted, #5b6776);
 }
 
 /* ---------- Form: lưới 2 cột ---------- */
@@ -29,26 +79,53 @@
   gap: 18px 20px;
 }
 
-.edit-job-form > div {
+.edit-job-form .field {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
 }
 
-/* Tiêu đề, công ty, mô tả, yêu cầu, trạng thái, lỗi, nút: chiếm cả hàng.
-   Địa điểm | loại hình và lương tối thiểu | tối đa: mỗi hàng 2 ô. */
-.edit-job-form > div:nth-child(-n + 4),
-.edit-job-form > div:nth-child(9),
-.edit-job-form > .error-message,
-.edit-job-form > .edit-job-actions {
+.edit-job-form .field--full,
+.edit-job-form .form-section,
+.edit-job-form .error-message,
+.edit-job-form .edit-job-actions {
   grid-column: 1 / -1;
+}
+
+/* Tiêu đề nhóm */
+.edit-job-form .form-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 -2px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-brand, #0e6b5c);
+}
+
+.edit-job-form .form-section:first-child {
+  margin-top: 0;
+}
+
+.edit-job-form .form-section::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-border, #e3e8ee);
 }
 
 .edit-job-form label {
   font-size: 0.88rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-text, #1f2a37);
+}
+
+.edit-job-form .required {
+  margin-left: 3px;
+  color: #d92d20;
 }
 
 .edit-job-form input,
@@ -61,8 +138,13 @@
   color: var(--color-text, #1f2a37);
   background: #ffffff;
   border: 1.5px solid var(--color-border, #e3e8ee);
-  border-radius: 8px;
+  border-radius: 10px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.edit-job-form input::placeholder,
+.edit-job-form textarea::placeholder {
+  color: #9aa4b2;
 }
 
 .edit-job-form input,
@@ -71,7 +153,7 @@
 }
 
 .edit-job-form textarea {
-  min-height: 150px;
+  min-height: 140px;
   padding: 12px 14px;
   line-height: 1.6;
   resize: vertical;
@@ -85,6 +167,25 @@
   background-repeat: no-repeat;
   background-position: right 14px center;
   cursor: pointer;
+}
+
+/* Ô nhập lương có ký hiệu $ */
+.edit-job-form .input-affix {
+  position: relative;
+}
+
+.edit-job-form .input-affix > span {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.95rem;
+  color: var(--color-muted, #5b6776);
+  pointer-events: none;
+}
+
+.edit-job-form .input-affix > input {
+  padding-left: 30px;
 }
 
 .edit-job-form input:hover,
@@ -101,14 +202,24 @@
   box-shadow: 0 0 0 3px rgba(14, 107, 92, 0.15);
 }
 
+.edit-job-form input:user-invalid,
+.edit-job-form textarea:user-invalid {
+  border-color: #d92d20;
+}
+
+.edit-job-form input:user-invalid:focus,
+.edit-job-form textarea:user-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.15);
+}
+
 .edit-job-form select:disabled {
   color: var(--color-muted, #5b6776);
   background-color: var(--color-page, #f6f8fa);
   cursor: not-allowed;
 }
 
-/* Dòng ghi chú dưới ô (ví dụ: tin đã kết thúc không đổi được trạng thái) */
-.edit-job-form > div p {
+/* Dòng ghi chú dưới ô */
+.edit-job-form .field-hint {
   margin: 0;
   font-size: 0.82rem;
   line-height: 1.5;
@@ -126,36 +237,41 @@
   color: #b42318;
   background: #fef3f2;
   border: 1px solid #f4b9b4;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 /* ---------- Nút ---------- */
 
-.edit-job-form > .edit-job-actions {
+.edit-job-form .edit-job-actions {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 10px;
   margin-top: 6px;
-  padding-top: 20px;
+  padding-top: 22px;
   border-top: 1px solid var(--color-border, #e3e8ee);
 }
 
 .edit-job-actions button {
   height: 46px;
-  padding: 0 26px;
+  padding: 0 28px;
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
   color: #ffffff;
   background: var(--color-brand, #0e6b5c);
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.1s ease;
 }
 
 .edit-job-actions button:hover:not(:disabled) {
   background: var(--color-brand-dark, #0a5247);
+}
+
+.edit-job-actions button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .edit-job-actions button:disabled {
@@ -163,10 +279,11 @@
   cursor: not-allowed;
 }
 
-/* Link "Quay lại": nút viền */
+/* Link "Hủy": nút viền */
 .edit-job-actions a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   height: 46px;
   padding: 0 22px;
   font-size: 0.95rem;
@@ -174,7 +291,7 @@
   color: var(--color-muted, #5b6776);
   text-decoration: none;
   border: 1.5px solid var(--color-border, #e3e8ee);
-  border-radius: 8px;
+  border-radius: 10px;
   transition: color 0.15s ease, border-color 0.15s ease,
     background-color 0.15s ease;
 }
@@ -187,32 +304,9 @@
 
 .edit-job-actions button:focus-visible,
 .edit-job-actions a:focus-visible,
-.edit-job-page > a:focus-visible {
+.edit-job-page .back-link:focus-visible {
   outline: 3px solid rgba(14, 107, 92, 0.35);
   outline-offset: 2px;
-}
-
-/* ---------- Trạng thái lỗi tải trang (chỉ có chữ lỗi + link) ---------- */
-
-.edit-job-page > a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 16px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--color-muted, #5b6776);
-  text-decoration: none;
-}
-
-.edit-job-page > a::before {
-  content: "\2190";
-  font-size: 1rem;
-  line-height: 1;
-}
-
-.edit-job-page > a:hover {
-  color: var(--color-brand, #0e6b5c);
 }
 
 /* ---------- Responsive ---------- */
@@ -221,8 +315,12 @@
   .edit-job-page {
     width: auto;
     margin: 16px 12px 40px;
-    padding: 24px 20px 28px;
+    padding: 22px 18px 26px;
     border-radius: 12px;
+  }
+
+  .edit-job-page h1 {
+    font-size: 1.4rem;
   }
 
   /* Một cột, mọi ô xếp dọc */
@@ -230,26 +328,23 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .edit-job-form > div:nth-child(-n + 4),
-  .edit-job-form > div:nth-child(9),
-  .edit-job-form > .error-message,
-  .edit-job-form > .edit-job-actions {
+  .edit-job-form .field--full,
+  .edit-job-form .form-section,
+  .edit-job-form .error-message,
+  .edit-job-form .edit-job-actions {
     grid-column: auto;
   }
 }
 
 @media (max-width: 480px) {
-  .edit-job-form > .edit-job-actions {
-    flex-direction: column-reverse;
+  .edit-job-form .edit-job-actions {
+    flex-direction: column;
     align-items: stretch;
-  }
-
-  .edit-job-actions a {
-    justify-content: center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .edit-job-page .back-link,
   .edit-job-form input,
   .edit-job-form select,
   .edit-job-form textarea,

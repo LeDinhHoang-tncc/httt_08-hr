@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import type { Job } from "../../types/job";
 import { useAuth } from "../../contexts/AuthContext";
@@ -187,7 +188,7 @@ function JobDetail() {
     <main className="job-detail-page">
       <button
         type="button"
-        className="back-button"
+        className="job-back"
         onClick={() => navigate("/")}
       >
         Quay lại danh sách việc làm
@@ -198,31 +199,9 @@ function JobDetail() {
         <p>{job.company_name}</p>
       </section>
 
-      <section className="job-detail-info">
-        <h2>Thông tin tuyển dụng</h2>
-
-        <p><strong>Địa điểm:</strong> {job.location}</p>
-        
-        <p>
-          <strong>Email nhà tuyển dụng:</strong>{" "}
-          {job.recruiter_email || "Chưa cập nhật"}
-        </p>
-        <p>
-          <strong>Hình thức:</strong>{" "}
-          {formatEmploymentType(job.employment_type)}
-        </p>
-
-        <p>
-          <strong>Mức lương:</strong>{" "}
-          {formatSalary(job.salary_min, job.salary_max)}
-        </p>
-
-        <p>
-          <strong>Ngày đăng:</strong>{" "}
-          {new Date(job.created_at).toLocaleDateString("vi-VN")}
-        </p>
-      </section>
-
+      <div className="job-detail-layout">
+        <div className="job-detail-main">
+        <div className="job-detail-content">
       <section className="job-detail-description">
         <h2>Mô tả công việc</h2>
         <p>{job.description}</p>
@@ -233,13 +212,15 @@ function JobDetail() {
         <p>{job.requirements || "Chưa có thông tin yêu cầu."}</p>
       </section>
 
+        </div>
+
       <section className="job-application">
         <div className="job-application-head">
           <h2>Ứng tuyển</h2>
 
           <button
             type="button"
-            className="btn-apply"
+            className="job-apply-btn"
             onClick={handleApplyClick}
           >
             Ứng tuyển ngay
@@ -253,7 +234,7 @@ function JobDetail() {
         )}
 
         {applicationMessage && (
-          <p className="application-message">
+          <p className="apply-message">
             {applicationMessage}
             {!isAuthenticated && (
               <>
@@ -265,12 +246,13 @@ function JobDetail() {
         )}
 
         {applicationError && !showApplicationForm && (
-          <p className="application-error">{applicationError}</p>
+          <p className="apply-error">{applicationError}</p>
         )}
 
-        {showApplicationForm && (
+        {showApplicationForm &&
+          createPortal(
           <div
-            className="modal-backdrop"
+            className="apply-modal-backdrop"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) {
                 closeApplicationForm();
@@ -278,22 +260,22 @@ function JobDetail() {
             }}
           >
             <div
-              className="modal-box"
+              className="apply-modal-box"
               role="dialog"
               aria-modal="true"
               aria-labelledby="applicationModalTitle"
             >
-              <div className="modal-header">
+              <div className="apply-modal-header">
                 <div>
                   <h3 id="applicationModalTitle">Nộp hồ sơ ứng tuyển</h3>
-                  <p className="modal-subtitle">
+                  <p className="apply-modal-subtitle">
                     {job.title} · {job.company_name}
                   </p>
                 </div>
 
                 <button
                   type="button"
-                  className="modal-close"
+                  className="apply-modal-close"
                   aria-label="Đóng"
                   onClick={closeApplicationForm}
                 >
@@ -302,14 +284,14 @@ function JobDetail() {
               </div>
 
               {applicationError && (
-                <p className="application-error">{applicationError}</p>
+                <p className="apply-error">{applicationError}</p>
               )}
 
               <form
-                className="application-form"
+                className="apply-form"
                 onSubmit={handleSubmitApplication}
               >
-                <div className="form-field">
+                <div className="apply-field">
                   <label htmlFor="coverLetter">
                     Thư giới thiệu
                   </label>
@@ -320,10 +302,10 @@ function JobDetail() {
                     maxLength={5000}
                     placeholder="Giới thiệu bản thân và lý do bạn phù hợp với công việc..."
                   />
-                  <span className="field-hint">{coverLetter.length}/5000</span>
+                  <span className="apply-hint">{coverLetter.length}/5000</span>
                 </div>
 
-                <div className="form-field">
+                <div className="apply-field">
                   <label htmlFor="cvFile">
                     CV (PDF hoặc DOCX)
                   </label>
@@ -338,10 +320,10 @@ function JobDetail() {
                   />
                 </div>
 
-                <div className="form-actions">
+                <div className="apply-actions">
                   <button
                     type="button"
-                    className="btn-cancel"
+                    className="apply-cancel"
                     onClick={closeApplicationForm}
                   >
                     Hủy
@@ -353,9 +335,40 @@ function JobDetail() {
                 </div>
               </form>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </section>
+        </div>
+
+        <aside className="job-detail-side">
+      <section className="job-detail-info">
+        <h2>Thông tin tuyển dụng</h2>
+
+        <p><strong>Địa điểm</strong> {job.location}</p>
+        
+        <p>
+          <strong>Email nhà tuyển dụng</strong>{" "}
+          {job.recruiter_email || "Chưa cập nhật"}
+        </p>
+        <p>
+          <strong>Hình thức</strong>{" "}
+          {formatEmploymentType(job.employment_type)}
+        </p>
+
+        <p>
+          <strong>Mức lương</strong>{" "}
+          {formatSalary(job.salary_min, job.salary_max)}
+        </p>
+
+        <p>
+          <strong>Ngày đăng</strong>{" "}
+          {new Date(job.created_at).toLocaleDateString("vi-VN")}
+        </p>
+      </section>
+
+        </aside>
+      </div>
     </main>
   );
 }

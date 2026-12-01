@@ -281,14 +281,25 @@ function RecruiterApplications() {
   }, [jobId, statusFilter]);
 
   return (
-    <main className="recruiter-applications">
+    <div className="recruiter-applications">
       <header className="recruiter-applications-header">
-        <h1>Danh sách đơn ứng tuyển</h1>
-
         <Link to="/recruiter/jobs">
           Quay lại trang quản lý tin tuyển dụng
         </Link>
+
+        <h1>Danh sách đơn ứng tuyển</h1>
       </header>
+
+      <div className="recruiter-applications-toolbar">
+      <section className="recruiter-applications-search">
+        <input
+          type="text"
+          placeholder="Tìm theo tên ứng viên, email, công việc hoặc công ty..."
+          aria-label="Tìm hồ sơ ứng tuyển"
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+        />
+      </section>
 
       <section className="recruiter-applications-filter">
         <label htmlFor="application-status-filter">
@@ -311,15 +322,7 @@ function RecruiterApplications() {
           <option value="withdrawn">Đã rút đơn</option>
         </select>
       </section>
-
-      <section className="recruiter-applications-search">
-        <input
-          type="text"
-          placeholder="Tìm theo tên ứng viên, email, công việc hoặc công ty..."
-          value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
-        />
-      </section>
+      </div>
 
       {!loading && !error && applications.length > 0 && (
         <section className="recruiter-cv-download-controls">
@@ -341,6 +344,7 @@ function RecruiterApplications() {
 
           <button
             type="button"
+            className="btn-download-all"
             onClick={() => handleDownloadCVs(false)}
             disabled={downloadingCVs}
           >
@@ -353,6 +357,7 @@ function RecruiterApplications() {
 
           <button
             type="button"
+            className="btn-download-selected"
             onClick={() => handleDownloadCVs(true)}
             disabled={downloadingCVs || selectedApplicationIds.length === 0}
           >
@@ -385,6 +390,10 @@ function RecruiterApplications() {
       {!loading && !error && applications.length > 0 && (
         <section className="recruiter-application-list">
           <p>Tổng số đơn: {applications.length}</p>
+
+          {filteredApplications.length === 0 && (
+            <p>Không tìm thấy hồ sơ ứng tuyển phù hợp.</p>
+          )}
 
           {filteredApplications.map((application: ReceivedApplication) => (
             <article
@@ -449,11 +458,13 @@ function RecruiterApplications() {
                     ))}
                   </select>
                 ) : (
-                  <span>{getStatusLabel(application.status)}</span>
+                  <span className={`application-status-badge status-${application.status}`}>
+                    {getStatusLabel(application.status)}
+                  </span>
                 )}
 
                 {updatingApplicationId === application.id && (
-                  <span>Đang cập nhật...</span>
+                  <span className="application-updating">Đang cập nhật...</span>
                 )}
               </div>
               <div className="recruiter-application-actions">
@@ -534,7 +545,7 @@ function RecruiterApplications() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }
 

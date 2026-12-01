@@ -20,15 +20,7 @@ router = APIRouter(prefix="/api/admin", tags=["Admin"])
 
 
 @router.get("/users")
-def get_users(
-    db: Annotated[Session, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_admin)],
-    keyword: str | None = None,
-    role: Literal["candidate", "recruiter", "admin"] | None = None,
-    is_active: bool | None = None,
-    page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=10, ge=1, le=100),
-):
+def get_users( db: Annotated[Session, Depends(get_db)], current_user: Annotated[User, Depends(require_admin)], keyword: str | None = None, role: Literal["candidate", "recruiter", "admin"] | None = None, is_active: bool | None = None, page: int = Query(default=1, ge=1), page_size: int = Query(default=10, ge=1, le=100),):
     users, total = admin_service.search_users(
         db=db,
         keyword=keyword,
@@ -49,15 +41,12 @@ def get_users(
     }
 
 
+
 @router.get("/recruiter-requests")
-def get_recruiter_requests(
-    db: Annotated[Session, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_admin)],
-    page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=10, ge=1, le=100),
-):
+def get_recruiter_requests( db: Annotated[Session, Depends(get_db)], current_user: Annotated[User, Depends(require_admin)], keyword: str | None = Query(default=None), page: int = Query(default=1, ge=1), page_size: int = Query(default=10, ge=1, le=100),):
     users, total = admin_service.get_pending_recruiters(
         db=db,
+        keyword=keyword,
         page=page,
         page_size=page_size,
     )
@@ -73,16 +62,8 @@ def get_recruiter_requests(
     }
 
 
-@router.patch(
-    "/users/{user_id}/recruiter-review",
-    response_model=UserResponse,
-)
-def review_recruiter_request(
-    user_id: int,
-    db: Annotated[Session, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_admin)],
-    approved: bool = Body(embed=True),
-):
+@router.patch( "/users/{user_id}/recruiter-review", response_model=UserResponse,)
+def review_recruiter_request( user_id: int, db: Annotated[Session, Depends(get_db)], current_user: Annotated[User, Depends(require_admin)], approved: bool = Body(embed=True),):
     try:
         return admin_service.review_recruiter_request(
             db=db,
@@ -95,16 +76,8 @@ def review_recruiter_request(
             detail=str(exc),
         )
 
-@router.patch(
-    "/users/{user_id}/status",
-    response_model=UserResponse,
-)
-def update_user_status(
-    user_id: int,
-    db: Annotated[Session, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_admin)],
-    is_active: bool = Body(embed=True),
-):
+@router.patch( "/users/{user_id}/status", response_model=UserResponse,)
+def update_user_status( user_id: int, db: Annotated[Session, Depends(get_db)], current_user: Annotated[User, Depends(require_admin)], is_active: bool = Body(embed=True),):
     try:
         return admin_service.update_user_status(
             db=db,
@@ -119,8 +92,5 @@ def update_user_status(
         )
 
 @router.get("/dashboard")
-def get_dashboard_statistics(
-    db: Annotated[Session, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_admin)],
-):
+def get_dashboard_statistics( db: Annotated[Session, Depends(get_db)], current_user: Annotated[User, Depends(require_admin)],):
     return admin_service.get_dashboard_statistics(db)

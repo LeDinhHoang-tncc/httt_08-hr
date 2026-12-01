@@ -1,0 +1,42 @@
+.dash-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-page, #f7f8f6);
+  color: var(--color-text, #17211f);
+  font-family: var(--font-main, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+
+/* Sidebar nằm cạnh nội dung chính */
+.dash-body {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.dash-main {
+  flex: 1;
+  min-width: 0; /* tránh bảng rộng làm vỡ layout */
+  max-width: 1280px;
+  padding: 32px 40px 48px;
+}
+
+@media (max-width: 1024px) {
+  .dash-main {
+    padding: 28px 24px 40px;
+  }
+}
+
+/* Sidebar chuyển thành thanh ngang nên xếp dọc */
+@media (max-width: 900px) {
+  .dash-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dash-main {
+    max-width: none;
+    padding: 20px 16px 32px;
+  }
+}

@@ -1,0 +1,127 @@
+.dash-sidebar {
+  flex: 0 0 264px;
+  width: 264px;
+  align-self: flex-start;
+  position: sticky;
+  top: var(--header-height, 72px);
+  height: calc(100vh - var(--header-height, 72px));
+  padding: 28px 16px;
+  overflow-y: auto;
+  background: var(--color-surface, #ffffff);
+  border-right: 1px solid var(--color-border, #e6e9e7);
+  font-family: var(--font-main, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+
+.dash-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dash-nav-title {
+  margin: 0 0 12px;
+  padding: 0 14px 12px;
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text, #17211f);
+  border-bottom: 1px solid rgba(176, 141, 79, 0.4);
+}
+
+.dash-nav a {
+  position: relative;
+  padding: 10px 14px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-muted, #5f6b69);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.dash-nav a:hover {
+  color: var(--color-brand, #0b5d4f);
+  background: var(--color-brand-soft, #e8f1ee);
+}
+
+/* NavLink tự thêm class "active" cho trang hiện tại */
+.dash-nav a.active {
+  font-weight: 600;
+  color: var(--color-brand, #0b5d4f);
+  background: var(--color-brand-soft, #e8f1ee);
+}
+
+.dash-nav a.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--color-gold, #b08d4f);
+}
+
+.dash-nav a:focus-visible {
+  outline: 3px solid rgba(11, 93, 79, 0.35);
+  outline-offset: 2px;
+}
+
+/* Màn hình nhỏ: sidebar thành thanh ngang, cuộn được */
+@media (max-width: 900px) {
+  .dash-sidebar {
+    flex: none;
+    width: 100%;
+    height: auto;
+    position: static;
+    padding: 10px 16px;
+    overflow-y: visible;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border, #e6e9e7);
+  }
+
+  .dash-nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .dash-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dash-nav-title {
+    flex-shrink: 0;
+    margin: 0 8px 0 0;
+    padding: 0 12px 0 0;
+    font-size: 0.95rem;
+    border-bottom: none;
+    border-right: 1px solid rgba(176, 141, 79, 0.4);
+  }
+
+  .dash-nav a {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    font-size: 0.86rem;
+    white-space: nowrap;
+  }
+
+  .dash-nav a.active::before {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 2px;
+    width: auto;
+    height: 2px;
+    border-radius: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-nav a {
+    transition: none;
+  }
+}

@@ -101,11 +101,16 @@ export async function updateUserStatus(
 // Lấy danh sách yêu cầu đăng ký Recruiter đang chờ duyệt
 export async function getRecruiterRequests(
   params?: {
+    keyword?: string;
     page?: number;
     pageSize?: number;
   }
 ): Promise<AdminUserListResponse> {
   const query = new URLSearchParams();
+
+  if (params?.keyword?.trim()) {
+    query.append("keyword", params.keyword.trim());
+  }
 
   query.append("page", String(params?.page ?? 1));
   query.append("page_size", String(params?.pageSize ?? 10));
@@ -127,6 +132,7 @@ export async function getRecruiterRequests(
 
   return response.json();
 }
+
 
 // Phê duyệt hoặc từ chối yêu cầu Recruiter
 export async function reviewRecruiterRequest(

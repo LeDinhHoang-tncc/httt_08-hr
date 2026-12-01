@@ -122,6 +122,7 @@ function RecruiterInterviews() {
     >({});
 
     const [candidateSearch, setCandidateSearch] = useState("");
+    const [jobSearch, setJobSearch] = useState("");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -526,15 +527,22 @@ function RecruiterInterviews() {
         interviewApplications,
         jobSessions,
         scheduledCount,
-        unscheduledCount:
-          interviewApplications.length - scheduledCount,
+        unscheduledCount: interviewApplications.length - scheduledCount,
       };
     })
     .filter(
       (item) =>
         item.interviewApplications.length > 0 ||
         item.jobSessions.length > 0
-    );
+    )
+    .filter((item) => {
+      const keyword = jobSearch.trim().toLowerCase();
+
+      return (
+        item.job.title.toLowerCase().includes(keyword) ||
+        item.job.company_name.toLowerCase().includes(keyword)
+      );
+    });
 
   const selectedApplications = selectedJob
     ? getJobApplications(selectedJob.id).filter(
@@ -561,16 +569,27 @@ function RecruiterInterviews() {
         </Link>
         <h1>Quản lý lịch phỏng vấn</h1>
         <p>Quản lý ứng viên và lịch phỏng vấn theo từng công việc.</p>
+        <div className="job-search">
+          <input
+            type="search"
+            placeholder="Tìm theo tên công việc hoặc công ty..."
+            value={jobSearch}
+            onChange={(event) => setJobSearch(event.target.value)}
+            aria-label="Tìm lịch phỏng vấn theo công việc"
+          />
+        </div>
       </header>
 
-      {loading && <p>Đang tải dữ liệu...</p>}
+      {loading && <p role="status">Đang tải dữ liệu...</p>}
 
-      {error && <p className="error-message">{error}</p>}
-
+      {error && <p className="error-message" role="alert">{error}</p>}
       {!loading && !error && visibleJobs.length === 0 && (
-        <p>Chưa có công việc nào có ứng viên trong quy trình phỏng vấn.</p>
+        <p>
+          {jobSearch.trim()
+            ? "Không tìm thấy công việc phù hợp."
+            : "Chưa có công việc nào có ứng viên trong quy trình phỏng vấn."}
+        </p>
       )}
-
       {!loading && !error && visibleJobs.length > 0 && (
         <section className="interview-job-list">
           {visibleJobs.map((item) => (
@@ -578,23 +597,17 @@ function RecruiterInterviews() {
               className="interview-job-item"
               key={item.job.id}
             >
-              <h2>{item.job.title}</h2>
-
-              <p>{item.job.company_name}</p>
+              <div className="interview-job-main">
+                <h2>{item.job.title}</h2>
+                <p>{item.job.company_name}</p>
+              </div>
 
               <div className="interview-job-summary">
-                <p>
-                  Tổng ứng viên đang phỏng vấn:{" "}
-                  {item.interviewApplications.length}
-                </p>
+                <p className="stat stat--total"><strong>{item.interviewApplications.length}</strong><span>Đang phỏng vấn</span></p>
 
-                <p>
-                  Đã có lịch: {item.scheduledCount}
-                </p>
+                <p className="stat stat--scheduled"><strong>{item.scheduledCount}</strong><span>Đã có lịch</span></p>
 
-                <p>
-                  Chưa lên lịch: {item.unscheduledCount}
-                </p>
+                <p className="stat stat--unscheduled"><strong>{item.unscheduledCount}</strong><span>Chưa lên lịch</span></p>
               </div>
 
               <button
@@ -650,9 +663,7 @@ function RecruiterInterviews() {
                   Số ứng viên được chọn: {selectedApplicationIds.length}
                 </p>
 
-                <div>
-                  <label>Tiêu đề buổi phỏng vấn</label>
-                  <input
+                <div className="field field--full"> <label htmlFor="iv-title">Tiêu đề buổi phỏng vấn<span className="required">*</span></label> <input id="iv-title"
                     type="text"
                     value={interviewForm.title}
                     onChange={(event) =>
@@ -665,9 +676,7 @@ function RecruiterInterviews() {
                   />
                 </div>
 
-                <div>
-                  <label>Thời gian bắt đầu</label>
-                  <input
+                <div className="field"> <label htmlFor="iv-start">Thời gian bắt đầu<span className="required">*</span></label> <input id="iv-start"
                     type="datetime-local"
                     value={interviewForm.start_time}
                     onChange={(event) =>
@@ -679,9 +688,7 @@ function RecruiterInterviews() {
                   />
                 </div>
 
-                <div>
-                  <label>Thời gian kết thúc</label>
-                  <input
+                <div className="field"> <label htmlFor="iv-end">Thời gian kết thúc<span className="required">*</span></label> <input id="iv-end"
                     type="datetime-local"
                     value={interviewForm.end_time}
                     onChange={(event) =>
@@ -693,9 +700,7 @@ function RecruiterInterviews() {
                   />
                 </div>
 
-                <div>
-                  <label>Hình thức phỏng vấn</label>
-                  <select
+                <div className="field"> <label htmlFor="iv-type">Hình thức phỏng vấn</label> <select id="iv-type"
                     value={interviewForm.interview_type}
                     onChange={(event) =>
                       setInterviewForm({
@@ -710,9 +715,7 @@ function RecruiterInterviews() {
                 </div>
 
                 {interviewForm.interview_type === "online" ? (
-                  <div>
-                    <label>Link tham gia phỏng vấn</label>
-                    <input
+                  <div className="field field--full"> <label htmlFor="iv-url">Link tham gia phỏng vấn<span className="required">*</span></label> <input id="iv-url"
                       type="url"
                       value={interviewForm.meeting_url}
                       onChange={(event) =>
@@ -725,9 +728,7 @@ function RecruiterInterviews() {
                     />
                   </div>
                 ) : (
-                  <div>
-                    <label>Địa điểm phỏng vấn</label>
-                    <input
+                  <div className="field field--full"> <label htmlFor="iv-location">Địa điểm phỏng vấn<span className="required">*</span></label> <input id="iv-location"
                       type="text"
                       value={interviewForm.location}
                       onChange={(event) =>
@@ -741,9 +742,7 @@ function RecruiterInterviews() {
                   </div>
                 )}
 
-                <div>
-                  <label>Ghi chú</label>
-                  <textarea
+                <div className="field field--full"> <label htmlFor="iv-notes">Ghi chú</label> <textarea id="iv-notes"
                     value={interviewForm.notes}
                     onChange={(event) =>
                       setInterviewForm({
@@ -756,7 +755,7 @@ function RecruiterInterviews() {
                 </div>
 
                 {createError && (
-                  <p className="error-message">{createError}</p>
+                  <p className="error-message" role="alert">{createError}</p>
                 )}
 
                 <div className="interview-form-actions">
@@ -791,8 +790,7 @@ function RecruiterInterviews() {
                       className="interview-session-item"
                       key={session.id}
                     >
-                      <div>
-                        <h4>{session.title}</h4>
+                      <div className="interview-session-head"> <h4>{session.title}</h4>
                         <p>
                           {formatDateTime(session.start_time)}
                           {" – "}
@@ -800,10 +798,17 @@ function RecruiterInterviews() {
                         </p>
                       </div>
 
-                      <details>
+                      <div className="interview-session-meta">
+                        <span className="chip chip--type">
+                          {session.interview_type === "online" ? "Trực tuyến" : "Trực tiếp"}
+                        </span>
+                        <span className="chip">{session.candidates.length} ứng viên</span>
+                      </div>
+
+                      <details className="interview-session-details">
                         <summary>Xem chi tiết</summary>
 
-                        <div>
+                        <div className="interview-session-body">
                           <p>
                             Hình thức:{" "}
                             {session.interview_type === "online"
@@ -828,21 +833,13 @@ function RecruiterInterviews() {
                             </p>
                           )}
 
-                          <p>Ứng viên tham gia:</p>
+                          <h5 className="session-section-title">Ứng viên tham gia</h5>
     
                           {session.candidates.map((candidate) => (
-                            <div key={candidate.application_id}>
-                              <p>
-                                {candidate.full_name} ({candidate.email})
-                              </p>
+                            <div className="session-candidate" key={candidate.application_id}> <p className="session-candidate-name"> {candidate.full_name} <span>({candidate.email})</span> </p>
 
                               {candidate.status === "scheduled" && (
-                                <div>
-                                  <label>
-                                    Kết quả đánh giá:
-                                  </label>
-
-                                  <select
+                                <div className="session-candidate-eval"> <label htmlFor={`eval-${candidate.application_id}`}> Kết quả đánh giá: </label> <select id={`eval-${candidate.application_id}`}
                                     value={evaluationResults[candidate.application_id] ?? ""}
                                     onChange={(event) =>
                                       setEvaluationResults((previous) => ({
@@ -870,18 +867,19 @@ function RecruiterInterviews() {
                               )}
 
                               {candidate.status !== "scheduled" && (
-                                <p>Trạng thái: {getInterviewStatusLabel(candidate.status)}</p>
+                                <p className={`session-candidate-status session-candidate-status--${candidate.status}`}>{getInterviewStatusLabel(candidate.status)}</p>
                               )}
                             </div>
                           ))}
 
+                          <div className="interview-session-actions">
                           {session.candidates.some(
                             (candidate) => candidate.status === "scheduled"
                           ) && (
                             <button
                               type="button"
                               disabled={evaluating}
-                              onClick={() => handleCompleteSession(session)}
+                              className="btn-primary" onClick={() => handleCompleteSession(session)}
                             >
                               {evaluating
                                 ? "Đang xử lý..."
@@ -889,14 +887,10 @@ function RecruiterInterviews() {
                             </button>
                           )}
 
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCancelInterviewSession(session.id)
-                            }
-                          >
+                          <button type="button" className="btn-danger" onClick={() => handleCancelInterviewSession(session.id) } >
                             Hủy toàn bộ buổi phỏng vấn
                           </button>
+                        </div>
                         </div>
                       </details>
                     </article>
@@ -910,18 +904,14 @@ function RecruiterInterviews() {
                 {selectedApplications.length})
                 </h3>
                 
-                <input
-                  type="text"
-                  placeholder="Tìm theo tên hoặc email ứng viên..."
+                <input type="search" className="candidate-search" aria-label="Tìm ứng viên" placeholder="Tìm theo tên hoặc email ứng viên..."
                   value={candidateSearch}
                   onChange={(e) => setCandidateSearch(e.target.value)}
                 />
 
                 {selectedApplicationIds.length > 0 && (
                 <button type="button" onClick={() => { setCreateError(""); setShowCreateForm(true);}}>
-                    Tạo lịch phỏng vấn
-                </button>
-                )}
+                    Tạo lịch phỏng vấn ({selectedApplicationIds.length}) </button> )}
             
               {selectedApplications.length === 0 && (
                 <p>Hiện không có ứng viên nào đang ở trạng thái phỏng vấn.</p>

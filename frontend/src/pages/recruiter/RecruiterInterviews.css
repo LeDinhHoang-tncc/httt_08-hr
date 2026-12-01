@@ -55,10 +55,8 @@
 /* [tên công việc + công ty] [các chỉ số] [nút Xem chi tiết] */
 .interview-job-item {
   display: grid;
-  grid-template-columns: minmax(200px, 1fr) minmax(0, 1.5fr) auto;
-  grid-template-areas:
-    "title summary action"
-    "company summary action";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "main summary action";
   align-items: center;
   column-gap: 28px;
   padding: 18px 22px;
@@ -73,9 +71,13 @@
   box-shadow: 0 4px 14px rgba(15, 25, 35, 0.06);
 }
 
+/* Tên công việc + công ty: một khối, canh giữa theo chiều dọc */
+.interview-job-main {
+  grid-area: main;
+  min-width: 0;
+}
+
 .interview-job-item h2 {
-  grid-area: title;
-  align-self: end;
   margin: 0 0 2px;
   font-size: 1.1rem;
   font-weight: 700;
@@ -84,46 +86,61 @@
   overflow-wrap: anywhere;
 }
 
-.interview-job-item > p {
-  grid-area: company;
-  align-self: start;
+.interview-job-main p {
   margin: 0;
   font-size: 0.9rem;
   color: var(--color-muted, #5b6776);
   overflow-wrap: anywhere;
 }
 
-/* 4 chỉ số: nhãn nhỏ có vạch màu bên trái */
+/* Chỉ số: số lớn + nhãn nhỏ, ba ô bằng nhau */
 .interview-job-summary {
   grid-area: summary;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
-.interview-job-summary p {
+.interview-job-summary .stat {
   --accent: #9aa5b1;
 
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 92px;
   margin: 0;
-  padding: 6px 12px;
-  font-size: 0.82rem;
-  line-height: 1.4;
-  color: var(--color-text, #1f2a37);
+  padding: 8px 14px;
+  text-align: center;
   background: var(--color-page, #f6f8fa);
-  border-left: 3px solid var(--accent);
+  border-top: 3px solid var(--accent);
   border-radius: 8px;
 }
 
-.interview-job-summary p:nth-child(2) {
-  --accent: #0e6b5c; /* Đã có lịch */
+.interview-job-summary .stat strong {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text, #1f2a37);
 }
 
-.interview-job-summary p:nth-child(3) {
-  --accent: #f2b441; /* Chưa lên lịch */
+.interview-job-summary .stat span {
+  font-size: 0.76rem;
+  line-height: 1.3;
+  color: var(--color-muted, #5b6776);
+  white-space: nowrap;
 }
 
-.interview-job-summary p:nth-child(4) {
-  --accent: #5b7cfa; /* Lịch sử */
+.interview-job-summary .stat--total {
+  --accent: #5b7cfa;
+}
+
+.interview-job-summary .stat--scheduled {
+  --accent: #0e6b5c;
+}
+
+.interview-job-summary .stat--unscheduled {
+  --accent: #f2b441;
 }
 
 .interview-job-item > button {
@@ -174,6 +191,7 @@ body:has(.interview-modal-overlay) {
   justify-content: center;
   padding: 16px;
   background: rgba(15, 25, 35, 0.5);
+  backdrop-filter: blur(2px);
   animation: interview-fade 0.2s ease both;
 }
 
@@ -275,11 +293,9 @@ body:has(.interview-modal-overlay) {
   border-radius: 999px;
 }
 
-/* Các ô nhập: tiêu đề, link/địa điểm, ghi chú chiếm trọn hàng.
+/* Tiêu đề, link/địa điểm, ghi chú chiếm trọn hàng.
    Thời gian bắt đầu / kết thúc, hình thức nằm cạnh nhau. */
-.interview-create-form > div:nth-of-type(1),
-.interview-create-form > div:nth-of-type(5),
-.interview-create-form > div:nth-of-type(6) {
+.interview-create-form .field--full {
   grid-column: 1 / -1;
 }
 
@@ -603,7 +619,6 @@ body:has(.interview-modal-overlay) {
   border-radius: 10px;
 }
 
-.candidate-interview-item .candidate-interview-status,
 .candidate-current-interview .candidate-interview-status {
   margin-bottom: 8px;
 }
@@ -733,8 +748,7 @@ body:has(.interview-modal-overlay) {
   .interview-job-item {
     grid-template-columns: 1fr;
     grid-template-areas:
-      "title"
-      "company"
+      "main"
       "summary"
       "action";
     row-gap: 0;
@@ -742,6 +756,15 @@ body:has(.interview-modal-overlay) {
 
   .interview-job-summary {
     margin: 14px 0 16px;
+  }
+
+  .interview-job-summary .stat {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .interview-job-summary .stat span {
+    white-space: normal;
   }
 
   .interview-job-item > button {
@@ -767,10 +790,6 @@ body:has(.interview-modal-overlay) {
     grid-template-columns: 1fr;
     margin: 18px 18px 0;
     padding: 16px;
-  }
-
-  .interview-create-form > div:nth-of-type(n) {
-    grid-column: 1;
   }
 
   .interview-create-form > div.interview-form-actions {
@@ -832,9 +851,7 @@ body:has(.interview-modal-overlay) {
   }
 }
 
-/* ---------- Danh sách buổi phỏng vấn + nút hủy lịch ----------
-   Dán đoạn này vào RecruiterInterviews.css, ngay TRƯỚC mục "Hiệu ứng"
-   (hoặc trước "Responsive" nếu bạn không có mục Hiệu ứng). */
+/* ---------- Danh sách buổi phỏng vấn + nút hủy lịch ---------- */
 
 /* Khối "Danh sách buổi phỏng vấn": nằm giữa form tạo lịch và danh sách ứng viên */
 .interview-session-management {
@@ -897,28 +914,6 @@ body:has(.interview-modal-overlay) {
   line-height: 1.55;
   color: var(--color-muted, #5b6776);
   overflow-wrap: anywhere;
-}
-
-/* "Ứng viên tham gia": tiêu đề nhỏ, có đường kẻ ngăn */
-.interview-session-item h5 {
-  margin: 14px 0 8px;
-  padding-top: 12px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--color-muted, #5b6776);
-  border-top: 1px dashed var(--color-border, #e3e8ee);
-}
-
-/* Mỗi ứng viên là một dòng nền xám nhạt (chỉ các <p> nằm sau tiêu đề h5) */
-.interview-session-item h5 ~ p {
-  margin: 0 0 6px;
-  padding: 8px 12px;
-  font-size: 0.88rem;
-  color: var(--color-text, #1f2a37);
-  background: var(--color-page, #f6f8fa);
-  border-radius: 8px;
 }
 
 /* ---------- Nút hủy (hành động nguy hiểm: viền đỏ, nền trong suốt) ---------- */
@@ -995,6 +990,462 @@ body:has(.interview-modal-overlay) {
   .interview-session-item,
   .interview-session-item > button,
   .interview-cancel-actions button {
+    transition: none;
+  }
+}
+
+/* =====================================================================
+   BỔ SUNG GIAO DIỆN
+   ===================================================================== */
+
+/* ---------- Liên kết quay lại ---------- */
+
+.interviews-header a {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 14px -10px;
+  padding: 5px 12px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--color-muted, #5b6776);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.interviews-header a:hover {
+  color: var(--color-brand, #0e6b5c);
+  background: var(--color-brand-soft, #e6f2ef);
+}
+
+.interviews-header a:focus-visible {
+  outline: 3px solid rgba(14, 107, 92, 0.35);
+  outline-offset: 2px;
+}
+
+/* ---------- Form tạo lịch: dấu * và ô chọn ---------- */
+
+.interview-create-form .required {
+  margin-left: 3px;
+  color: #d92d20;
+}
+
+.interview-create-form select,
+.session-candidate-eval select {
+  padding-right: 36px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235b6776' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+}
+
+/* ---------- Ô tìm ứng viên ---------- */
+
+.interview-modal-candidates > .candidate-search {
+  width: 100%;
+  height: 42px;
+  margin-bottom: 14px;
+  padding: 0 14px 0 38px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--color-text, #1f2a37);
+  background: #ffffff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa5b1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
+    no-repeat 12px center;
+  border: 1.5px solid var(--color-border, #e3e8ee);
+  border-radius: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.interview-modal-candidates > .candidate-search:hover {
+  border-color: #c9d1da;
+}
+
+.interview-modal-candidates > .candidate-search:focus {
+  outline: none;
+  border-color: var(--color-brand, #0e6b5c);
+  box-shadow: 0 0 0 3px rgba(14, 107, 92, 0.18);
+}
+
+/* ---------- Thẻ buổi phỏng vấn: nhãn nhanh ---------- */
+
+.interview-session-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.interview-session-meta .chip {
+  padding: 2px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--color-muted, #5b6776);
+  background: var(--color-page, #f6f8fa);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--color-border, #e3e8ee);
+}
+
+.interview-session-meta .chip--type {
+  color: #3b4fb8;
+  background: #eef1ff;
+  box-shadow: inset 0 0 0 1px #d3dbff;
+}
+
+/* ---------- Khối chi tiết (details) ---------- */
+
+.interview-session-details {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--color-border, #e3e8ee);
+}
+
+.interview-session-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-brand, #0e6b5c);
+  border-radius: 8px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.interview-session-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.interview-session-details > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.interview-session-details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.interview-session-details > summary:hover {
+  background: var(--color-brand-soft, #e6f2ef);
+}
+
+.interview-session-details > summary:focus-visible {
+  outline: 3px solid rgba(14, 107, 92, 0.35);
+  outline-offset: 2px;
+}
+
+.interview-session-body {
+  padding-top: 10px;
+}
+
+.interview-session-body a {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--color-brand, #0e6b5c);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.interview-session-body a:hover {
+  background: var(--color-brand-dark, #0a5247);
+}
+
+/* "Ứng viên tham gia": tiêu đề nhỏ có đường kẻ */
+.session-section-title {
+  margin: 16px 0 10px;
+  padding-top: 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--color-muted, #5b6776);
+  border-top: 1px dashed var(--color-border, #e3e8ee);
+}
+
+/* ---------- Ứng viên trong buổi phỏng vấn ---------- */
+
+.session-candidate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  background: var(--color-page, #f6f8fa);
+  border: 1px solid var(--color-border, #e3e8ee);
+  border-radius: 10px;
+}
+
+.interview-session-item .session-candidate p {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text, #1f2a37);
+}
+
+.session-candidate-name span {
+  font-weight: 400;
+  color: var(--color-muted, #5b6776);
+}
+
+/* Nhãn trạng thái của từng ứng viên */
+.interview-session-item .session-candidate p.session-candidate-status {
+  padding: 2px 11px;
+  font-size: 0.78rem;
+  color: var(--color-muted, #5b6776);
+  background: #ffffff;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--color-border, #e3e8ee);
+}
+
+.interview-session-item .session-candidate p.session-candidate-status--completed {
+  color: var(--color-brand-dark, #0a5247);
+  background: var(--color-brand-soft, #e6f2ef);
+  box-shadow: none;
+}
+
+.interview-session-item .session-candidate p.session-candidate-status--cancelled {
+  color: #b42318;
+  background: #fef3f2;
+  box-shadow: inset 0 0 0 1px #f4b9b4;
+}
+
+.interview-session-item .session-candidate p.session-candidate-status--rescheduled {
+  color: #92400e;
+  background: #fffbeb;
+  box-shadow: inset 0 0 0 1px #f5d78e;
+}
+
+/* Chọn kết quả + nút đánh giá: nằm riêng một hàng */
+.session-candidate-eval {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border, #e3e8ee);
+}
+
+.session-candidate-eval label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-text, #1f2a37);
+}
+
+.session-candidate-eval select {
+  flex: 1 1 180px;
+  min-width: 0;
+  height: 36px;
+  padding-left: 12px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: var(--color-text, #1f2a37);
+  background-color: #ffffff;
+  border: 1.5px solid var(--color-border, #e3e8ee);
+  border-radius: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.session-candidate-eval select:focus {
+  outline: none;
+  border-color: var(--color-brand, #0e6b5c);
+  box-shadow: 0 0 0 3px rgba(14, 107, 92, 0.18);
+}
+
+.session-candidate-eval button {
+  height: 36px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-brand, #0e6b5c);
+  background: #ffffff;
+  border: 1.5px solid var(--color-brand, #0e6b5c);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.session-candidate-eval button:hover:not(:disabled) {
+  background: var(--color-brand-soft, #e6f2ef);
+}
+
+.session-candidate-eval button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Hành động của cả buổi phỏng vấn ---------- */
+
+.interview-session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--color-border, #e3e8ee);
+}
+
+.interview-session-actions button {
+  height: 38px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.interview-session-actions .btn-primary {
+  color: #ffffff;
+  background: var(--color-brand, #0e6b5c);
+  border: 1.5px solid var(--color-brand, #0e6b5c);
+}
+
+.interview-session-actions .btn-primary:hover:not(:disabled) {
+  background: var(--color-brand-dark, #0a5247);
+  border-color: var(--color-brand-dark, #0a5247);
+}
+
+.interview-session-actions .btn-danger {
+  margin-left: auto;
+  color: #b42318;
+  background: transparent;
+  border: 1.5px solid #f4b9b4;
+}
+
+.interview-session-actions .btn-danger:hover:not(:disabled) {
+  background: #fef3f2;
+  border-color: #b42318;
+}
+
+.interview-session-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.session-candidate-eval button:focus-visible,
+.interview-session-actions .btn-primary:focus-visible,
+.interview-session-body a:focus-visible {
+  outline: 3px solid rgba(14, 107, 92, 0.35);
+  outline-offset: 2px;
+}
+
+.interview-session-actions .btn-danger:focus-visible {
+  outline: 3px solid rgba(180, 35, 24, 0.3);
+  outline-offset: 2px;
+}
+
+/* ---------- Responsive bổ sung ---------- */
+
+@media (max-width: 640px) {
+  /* Hộp chi tiết trượt từ đáy như bottom-sheet trên điện thoại */
+  .interview-modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .interview-modal {
+    max-height: 92vh;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .interview-session-actions .btn-danger {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .interview-session-actions button {
+    width: 100%;
+  }
+
+  .session-candidate-eval button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interviews-header a,
+  .interview-modal-candidates > .candidate-search,
+  .interview-session-details > summary,
+  .interview-session-details > summary::before,
+  .interview-session-body a,
+  .session-candidate-eval select,
+  .session-candidate-eval button,
+  .interview-session-actions button {
+    transition: none;
+  }
+}
+
+
+/* ---------- Ô tìm công việc (đầu trang) ---------- */
+
+.job-search {
+  position: relative;
+  max-width: 520px;
+  margin-top: 20px;
+}
+
+.job-search input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px 0 40px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--color-text, #1f2a37);
+  background: #ffffff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa5b1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
+    no-repeat 14px center;
+  border: 1.5px solid var(--color-border, #e3e8ee);
+  border-radius: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.job-search input::placeholder {
+  color: #9aa5b1;
+}
+
+.job-search input:hover {
+  border-color: #c9d1da;
+}
+
+.job-search input:focus {
+  outline: none;
+  border-color: var(--color-brand, #0e6b5c);
+  box-shadow: 0 0 0 3px rgba(14, 107, 92, 0.18);
+}
+
+@media (max-width: 640px) {
+  .job-search {
+    max-width: none;
+    margin-top: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .job-search input {
     transition: none;
   }
 }

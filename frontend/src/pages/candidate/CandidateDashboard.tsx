@@ -17,6 +17,16 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 
 import "./CandidateDashboard.css";
 
+const STATUS_TABS: { key: Application["status"] | "all"; label: string }[] = [
+  { key: "all", label: "Tất cả" },
+  { key: "submitted", label: "Đã nộp" },
+  { key: "reviewing", label: "Đang xem xét" },
+  { key: "interview", label: "Phỏng vấn" },
+  { key: "accepted", label: "Được chấp nhận" },
+  { key: "rejected", label: "Bị từ chối" },
+  { key: "withdrawn", label: "Đã rút đơn" },
+];
+
 function getStatusLabel(status: Application["status"]): string {
   const statusLabels: Record<Application["status"], string> = {
     submitted: "Đã nộp",
@@ -233,16 +243,49 @@ function CandidateDashboard() {
     }
   };
 
+  const applicationStats = {
+    total: applications.length,
+    reviewing: applications.filter(
+      (item) => item.status === "reviewing"
+    ).length,
+    interviewing: applications.filter(
+      (item) => item.status === "interview"
+    ).length,
+    accepted: applications.filter(
+      (item) => item.status === "accepted"
+    ).length,
+  };
+
   return (
-    <main className="candidate-dashboard">
+    <div className="candidate-dashboard">
       
       <section className="candidate-info">
         <h1>Trang ứng viên</h1>
-        <p>Xin chào, {user?.full_name}!</p>
-        <p>Email: {user?.email}</p>
+        <p className="candidate-greeting">Xin chào, {user?.full_name}!</p>
+        <p className="candidate-email">{user?.email}</p>
+        <div className="candidate-statistics">
+          <div className="candidate-stat-item">
+            <h3>Tổng hồ sơ</h3>
+            <p>{applicationStats.total}</p>
+          </div>
 
+          <div className="candidate-stat-item">
+            <h3>Đang xem xét</h3>
+            <p>{applicationStats.reviewing}</p>
+          </div>
+
+          <div className="candidate-stat-item">
+            <h3>Đang phỏng vấn</h3>
+            <p>{applicationStats.interviewing}</p>
+          </div>
+
+          <div className="candidate-stat-item">
+            <h3>Được chấp nhận</h3>
+            <p>{applicationStats.accepted}</p>
+          </div>
+        </div>
         {user?.recruiter_status === "not_requested" && (
-          <div>
+          <div className="candidate-recruiter">
             <p>Bạn chưa đăng ký trở thành nhà tuyển dụng.</p>
             <button
               type="button"
@@ -257,11 +300,11 @@ function CandidateDashboard() {
         )}
 
         {user?.recruiter_status === "pending" && (
-          <p>Yêu cầu trở thành nhà tuyển dụng đang chờ Admin duyệt.</p>
+          <p className="candidate-recruiter">Yêu cầu trở thành nhà tuyển dụng đang chờ Admin duyệt.</p>
         )}
 
         {user?.recruiter_status === "rejected" && (
-          <div>
+          <div className="candidate-recruiter">
             <p>Yêu cầu trở thành nhà tuyển dụng trước đây đã bị từ chối.</p>
             <button
               type="button"
@@ -276,7 +319,7 @@ function CandidateDashboard() {
         )}
 
         {user?.recruiter_status === "approved" && (
-          <p>Yêu cầu trở thành nhà tuyển dụng đã được duyệt.</p>
+          <p className="candidate-recruiter">Yêu cầu trở thành nhà tuyển dụng đã được duyệt.</p>
         )}
 
         {recruiterRequestError && (
@@ -284,7 +327,7 @@ function CandidateDashboard() {
         )}
 
         {recruiterRequestSuccess && (
-          <p>{recruiterRequestSuccess}</p>
+          <p className="candidate-recruiter">{recruiterRequestSuccess}</p>
         )}
       </section>
 
@@ -304,6 +347,7 @@ function CandidateDashboard() {
               <input
                 type="text"
                 placeholder="Tìm theo tên công việc hoặc công ty..."
+                aria-label="Tìm hồ sơ ứng tuyển"
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
               />
@@ -311,61 +355,21 @@ function CandidateDashboard() {
 
             {/* Các tab trạng thái */}
             <div className="candidate-application-tabs">
-              <button
-                type="button"
-                className={activeTab === "all" ? "active" : ""}
-                onClick={() => setActiveTab("all")}
-              >
-                Tất cả ({applications.length})
-              </button>
-
-              <button
-                type="button"
-                className={activeTab === "submitted" ? "active" : ""}
-                onClick={() => setActiveTab("submitted")}
-              >
-                Đã nộp ({applications.filter((item) => item.status === "submitted").length})
-              </button>
-
-              <button
-                type="button"
-                className={activeTab === "reviewing" ? "active" : ""}
-                onClick={() => setActiveTab("reviewing")}
-              >
-                Đang xem xét ({applications.filter((item) => item.status === "reviewing").length})
-              </button>
-
-              <button
-                type="button"
-                className={activeTab === "interview" ? "active" : ""}
-                onClick={() => setActiveTab("interview")}
-              >
-                Phỏng vấn ({applications.filter((item) => item.status === "interview").length})
-              </button>
-
-              <button
-                type="button"
-                className={activeTab === "accepted" ? "active" : ""}
-                onClick={() => setActiveTab("accepted")}
-              >
-                Được chấp nhận ({applications.filter((item) => item.status === "accepted").length})
-              </button>
-
-              <button
-                type="button"
-                className={activeTab === "rejected" ? "active" : ""}
-                onClick={() => setActiveTab("rejected")}
-              >
-                Bị từ chối ({applications.filter((item) => item.status === "rejected").length})
-              </button>
-
-              <button
-                type="button"
-                className={activeTab === "withdrawn" ? "active" : ""}
-                onClick={() => setActiveTab("withdrawn")}
-              >
-                Đã rút đơn ({applications.filter((item) => item.status === "withdrawn").length})
-              </button>
+              {STATUS_TABS.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  className={activeTab === tab.key ? "active" : ""}
+                  onClick={() => setActiveTab(tab.key)}
+                >
+                  {tab.label} (
+                  {tab.key === "all"
+                    ? applications.length
+                    : applications.filter((item) => item.status === tab.key)
+                        .length}
+                  )
+                </button>
+              ))}
               <button
                 type="button"
                 className={activeTab === "interviews" ? "active" : ""}
@@ -392,24 +396,14 @@ function CandidateDashboard() {
 
                 {!interviewLoading && !interviewError && (
                   <>
-                    {applications.filter((item) => item.status === "interview").length === 0 ? (
-                      <p>Bạn chưa có hồ sơ nào ở trạng thái phỏng vấn.</p>
+                    {filteredInterviewApplications.length === 0 ? (
+                      <p>
+                        {searchTerm.trim()
+                          ? "Không tìm thấy lịch phỏng vấn phù hợp."
+                          : "Bạn chưa có hồ sơ nào ở trạng thái phỏng vấn."}
+                      </p>
                     ) : (
-                      applications
-                        .filter((item) => {
-                          const keyword = searchTerm.trim().toLowerCase();
-                          const job = jobs[item.job_id];
-
-                          const matchesStatus = item.status === "interview";
-
-                          const matchesSearch =
-                            !keyword ||
-                            job?.title.toLowerCase().includes(keyword) ||
-                            job?.company_name.toLowerCase().includes(keyword);
-
-                          return matchesStatus && matchesSearch;
-                        })
-                        .map((application) => {
+                        filteredInterviewApplications.map((application) => {
                           const applicationSessions = interviewSessions
                             .filter(
                               (session) => session.application_id === application.id
@@ -598,7 +592,9 @@ function CandidateDashboard() {
                       <p>Không thể tải thông tin công việc.</p>
                     )}
 
-                    <p>Trạng thái: {getStatusLabel(application.status)}</p>
+                    <p className={`application-status status-${application.status}`}>
+                      Trạng thái: {getStatusLabel(application.status)}
+                    </p>
 
                     <p>
                       Ngày ứng tuyển:{" "}
@@ -609,6 +605,7 @@ function CandidateDashboard() {
                       CV: {application.original_filename || "Chưa có thông tin"}
                     </p>
 
+                    <div className="application-actions">
                     <Link to={`/candidate/applications/${application.id}`}>
                       Xem chi tiết đơn
                     </Link>
@@ -622,6 +619,7 @@ function CandidateDashboard() {
                         {deletingId === application.id ? "Đang xóa..." : "Xóa đơn"}
                       </button>
                     )}
+                    </div>
                   </article>
                 ))}
               </div>
@@ -641,7 +639,7 @@ function CandidateDashboard() {
         onConfirm={handleConfirmDelete}
         onCancel={() => setApplicationToDelete(null)}
       />
-    </main>
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -45,6 +45,95 @@ const TOOLTIP_STYLE = {
 };
 
 const AXIS_TICK = { fontSize: 12, fill: "#5b6776" };
+
+// Biểu tượng nhỏ cho các ô chức năng (chỉ để hiển thị)
+function MenuIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+const MENU_ITEMS: {
+  to: string;
+  title: string;
+  description: string;
+  icon: ReactNode;
+  wide?: boolean;
+}[] = [
+  {
+    to: "/admin/users",
+    title: "Quản lý tài khoản",
+    description: "Xem và quản lý tài khoản người dùng",
+    icon: (
+      <>
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+        <path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" />
+      </>
+    ),
+  },
+  {
+    to: "/admin/recruiter-requests",
+    title: "Duyệt yêu cầu nhà tuyển dụng",
+    description: "Xét duyệt các yêu cầu đăng ký nhà tuyển dụng",
+    icon: (
+      <>
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+        <path d="m16 11 2 2 4-4" />
+      </>
+    ),
+  },
+  {
+    to: "/admin/jobs",
+    title: "Quản lý tin tuyển dụng",
+    description: "Theo dõi và kiểm duyệt các tin đã đăng",
+    icon: (
+      <>
+        <rect x="3" y="7" width="18" height="13" rx="2" />
+        <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
+        <path d="M3 13h18" />
+      </>
+    ),
+  },
+  {
+    to: "/admin/applications",
+    title: "Quản lý hồ sơ ứng tuyển",
+    description: "Theo dõi các hồ sơ ứng viên đã nộp",
+    wide: true,
+    icon: (
+      <>
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <path d="M14 3v5h5M9 13h6M9 17h6" />
+      </>
+    ),
+  },
+  {
+    to: "/admin/deleted-jobs",
+    title: "Tin tuyển dụng đã xóa",
+    description: "Xem lại các tin tuyển dụng đã bị xóa",
+    wide: true,
+    icon: (
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+    ),
+  },
+];
+
+function sumValues(items: { value: number }[]): number {
+  return items.reduce((sum, item) => sum + item.value, 0);
+}
 
 // Chú giải: chấm màu + tên + số lượng + phần trăm
 function ChartLegend({
@@ -133,50 +222,96 @@ function AdminDashboard() {
 
   return (
     <main className="admin-dashboard">
-      <h1>Tổng quan hệ thống</h1>
-      <p>Quản lý và theo dõi hoạt động của hệ thống tuyển dụng.</p>
+      <header className="admin-header">
+        <p className="admin-eyebrow">Trang quản trị</p>
+        <h1>Tổng quan hệ thống</h1>
+        <p className="admin-header-subtitle">
+          Quản lý và theo dõi hoạt động của hệ thống tuyển dụng.
+        </p>
+      </header>
 
-      <nav className="admin-menu">
-        <Link to="/admin/users">Quản lý tài khoản</Link>
-        <Link to="/admin/recruiter-requests">
-          Duyệt yêu cầu nhà tuyển dụng
-        </Link>
-        <Link to="/admin/jobs">Quản lý tin tuyển dụng</Link>
-        <Link to="/admin/applications">Quản lý hồ sơ ứng tuyển</Link>
-        <Link to="/admin/deleted-jobs">Tin tuyển dụng đã xóa</Link>
-      </nav>
+      <section className="admin-section">
+        <h2>Chức năng quản trị</h2>
 
-      <section className="admin-dashboard-statistics">
+        <nav className="admin-menu" aria-label="Chức năng quản trị">
+          {MENU_ITEMS.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`admin-menu-link${
+                item.wide ? " admin-menu-link--wide" : ""
+              }`}
+            >
+              <span className="admin-menu-icon">
+                <MenuIcon>{item.icon}</MenuIcon>
+              </span>
+              <span className="admin-menu-text">
+                <strong>{item.title}</strong>
+                <span>{item.description}</span>
+              </span>
+            </Link>
+          ))}
+        </nav>
+      </section>
+
+      <section className="admin-section admin-dashboard-statistics">
         <h2>Thống kê tổng quan</h2>
 
-        {loading && <p>Đang tải dữ liệu thống kê...</p>}
+        {loading && (
+          <div className="admin-skeleton-wrap" aria-busy="true">
+            <span className="visually-hidden" role="status">
+              Đang tải dữ liệu thống kê...
+            </span>
+
+            <div className="admin-skeleton-row admin-skeleton-row--4">
+              {[0, 1, 2, 3].map((item) => (
+                <div key={item} className="admin-skeleton admin-skeleton--card" />
+              ))}
+            </div>
+
+            <div className="admin-skeleton-row admin-skeleton-row--2">
+              {[0, 1].map((item) => (
+                <div key={item} className="admin-skeleton admin-skeleton--chart" />
+              ))}
+            </div>
+          </div>
+        )}
 
         {error && (
-          <p className="admin-dashboard-error">{error}</p>
+          <p className="admin-dashboard-error" role="alert">
+            {error}
+          </p>
         )}
 
         {statistics && !loading && (
           <>
             <div className="admin-statistics-cards">
-              <div className="admin-statistics-card">
+              <Link to="/admin/users" className="admin-statistics-card">
                 <h3>Tổng tài khoản</h3>
                 <p>{statistics.users.total}</p>
-              </div>
+              </Link>
 
-              <div className="admin-statistics-card">
+              <Link to="/admin/jobs" className="admin-statistics-card">
                 <h3>Tin tuyển dụng</h3>
                 <p>{statistics.jobs.total}</p>
-              </div>
+              </Link>
 
-              <div className="admin-statistics-card">
+              <Link to="/admin/applications" className="admin-statistics-card">
                 <h3>Hồ sơ ứng tuyển</h3>
                 <p>{statistics.applications.total}</p>
-              </div>
+              </Link>
 
-              <div className="admin-statistics-card">
+              <Link
+                to="/admin/recruiter-requests"
+                className={`admin-statistics-card${
+                  statistics.pending_recruiters > 0
+                    ? " admin-statistics-card--pending"
+                    : ""
+                }`}
+              >
                 <h3>Yêu cầu nhà tuyển dụng chờ duyệt</h3>
                 <p>{statistics.pending_recruiters}</p>
-              </div>
+              </Link>
             </div>
 
             <div className="admin-statistics-charts">
@@ -184,31 +319,42 @@ function AdminDashboard() {
                 <h2>Cơ cấu tài khoản</h2>
 
                 <div className="admin-chart-body">
-                  <ResponsiveContainer width="100%" height={230}>
-                    <PieChart>
-                      <Pie
-                        data={userChartData}
-                        dataKey="value"
-                        nameKey="name"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius="62%"
-                        outerRadius="92%"
-                        paddingAngle={3}
-                        stroke="none"
-                        label={false}
-                      >
-                        {userChartData.map((_, index) => (
-                          <Cell
-                            key={`user-${index}`}
-                            fill={USER_COLORS[index % USER_COLORS.length]}
-                          />
-                        ))}
-                      </Pie>
+                  <div
+                    className="admin-donut"
+                    role="img"
+                    aria-label="Biểu đồ cơ cấu tài khoản, số liệu chi tiết ở chú giải bên dưới"
+                  >
+                    <ResponsiveContainer width="100%" height={230}>
+                      <PieChart>
+                        <Pie
+                          data={userChartData}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          innerRadius="62%"
+                          outerRadius="92%"
+                          paddingAngle={3}
+                          stroke="none"
+                          label={false}
+                        >
+                          {userChartData.map((_, index) => (
+                            <Cell
+                              key={`user-${index}`}
+                              fill={USER_COLORS[index % USER_COLORS.length]}
+                            />
+                          ))}
+                        </Pie>
 
-                      <Tooltip contentStyle={TOOLTIP_STYLE} />
-                    </PieChart>
-                  </ResponsiveContainer>
+                        <Tooltip contentStyle={TOOLTIP_STYLE} />
+                      </PieChart>
+                    </ResponsiveContainer>
+
+                    <div className="admin-donut-center">
+                      <strong>{sumValues(userChartData)}</strong>
+                      <span>tài khoản</span>
+                    </div>
+                  </div>
 
                   <ChartLegend items={userChartData} colors={USER_COLORS} />
                 </div>
@@ -218,56 +364,69 @@ function AdminDashboard() {
                 <h2>Tin tuyển dụng theo trạng thái</h2>
 
                 <div className="admin-chart-body">
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart
-                      data={jobChartData}
-                      margin={{ top: 24, right: 8, left: -12, bottom: 0 }}
-                    >
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        vertical={false}
-                        stroke="#e3e8ee"
-                      />
-                      <XAxis
-                        dataKey="name"
-                        tickLine={false}
-                        axisLine={false}
-                        tick={AXIS_TICK}
-                      />
-                      <YAxis
-                        allowDecimals={false}
-                        tickLine={false}
-                        axisLine={false}
-                        tick={AXIS_TICK}
-                      />
-                      <Tooltip
-                        contentStyle={TOOLTIP_STYLE}
-                        cursor={{ fill: "rgba(14, 107, 92, 0.06)" }}
-                      />
-                      <Bar
-                        dataKey="soLuong"
-                        name="Số lượng tin"
-                        maxBarSize={56}
-                        radius={[6, 6, 0, 0]}
+                  <div
+                    role="img"
+                    aria-label="Biểu đồ cột tin tuyển dụng theo trạng thái, số liệu chi tiết ở chú giải bên dưới"
+                  >
+                    <ResponsiveContainer width="100%" height={230}>
+                      <BarChart
+                        data={jobChartData}
+                        margin={{ top: 24, right: 8, left: -12, bottom: 0 }}
                       >
-                        {jobChartData.map((_, index) => (
-                          <Cell
-                            key={`job-${index}`}
-                            fill={JOB_COLORS[index % JOB_COLORS.length]}
-                          />
-                        ))}
-                        <LabelList
-                          dataKey="soLuong"
-                          position="top"
-                          style={{
-                            fontSize: 12,
-                            fontWeight: 600,
-                            fill: "#1f2a37",
-                          }}
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          vertical={false}
+                          stroke="#e3e8ee"
                         />
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                        <XAxis
+                          dataKey="name"
+                          tickLine={false}
+                          axisLine={false}
+                          tick={AXIS_TICK}
+                        />
+                        <YAxis
+                          allowDecimals={false}
+                          tickLine={false}
+                          axisLine={false}
+                          tick={AXIS_TICK}
+                        />
+                        <Tooltip
+                          contentStyle={TOOLTIP_STYLE}
+                          cursor={{ fill: "rgba(14, 107, 92, 0.06)" }}
+                        />
+                        <Bar
+                          dataKey="soLuong"
+                          name="Số lượng tin"
+                          maxBarSize={56}
+                          radius={[6, 6, 0, 0]}
+                        >
+                          {jobChartData.map((_, index) => (
+                            <Cell
+                              key={`job-${index}`}
+                              fill={JOB_COLORS[index % JOB_COLORS.length]}
+                            />
+                          ))}
+                          <LabelList
+                            dataKey="soLuong"
+                            position="top"
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 600,
+                              fill: "#1f2a37",
+                            }}
+                          />
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+
+                  <ChartLegend
+                    items={jobChartData.map((item) => ({
+                      name: item.name,
+                      value: item.soLuong,
+                    }))}
+                    colors={JOB_COLORS}
+                  />
                 </div>
               </section>
 
@@ -275,35 +434,46 @@ function AdminDashboard() {
                 <h2>Trạng thái hồ sơ ứng tuyển</h2>
 
                 <div className="admin-chart-body">
-                  <ResponsiveContainer width="100%" height={300}>
-                    <PieChart>
-                      <Pie
-                        data={applicationChartData}
-                        dataKey="value"
-                        nameKey="name"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius="60%"
-                        outerRadius="92%"
-                        paddingAngle={2}
-                        stroke="none"
-                        label={false}
-                      >
-                        {applicationChartData.map((_, index) => (
-                          <Cell
-                            key={`application-${index}`}
-                            fill={
-                              APPLICATION_COLORS[
-                                index % APPLICATION_COLORS.length
-                              ]
-                            }
-                          />
-                        ))}
-                      </Pie>
+                  <div
+                    className="admin-donut"
+                    role="img"
+                    aria-label="Biểu đồ trạng thái hồ sơ ứng tuyển, số liệu chi tiết ở chú giải bên cạnh"
+                  >
+                    <ResponsiveContainer width="100%" height={280}>
+                      <PieChart>
+                        <Pie
+                          data={applicationChartData}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          innerRadius="60%"
+                          outerRadius="92%"
+                          paddingAngle={2}
+                          stroke="none"
+                          label={false}
+                        >
+                          {applicationChartData.map((_, index) => (
+                            <Cell
+                              key={`application-${index}`}
+                              fill={
+                                APPLICATION_COLORS[
+                                  index % APPLICATION_COLORS.length
+                                ]
+                              }
+                            />
+                          ))}
+                        </Pie>
 
-                      <Tooltip contentStyle={TOOLTIP_STYLE} />
-                    </PieChart>
-                  </ResponsiveContainer>
+                        <Tooltip contentStyle={TOOLTIP_STYLE} />
+                      </PieChart>
+                    </ResponsiveContainer>
+
+                    <div className="admin-donut-center">
+                      <strong>{sumValues(applicationChartData)}</strong>
+                      <span>hồ sơ</span>
+                    </div>
+                  </div>
 
                   <ChartLegend
                     items={applicationChartData}
@@ -316,12 +486,12 @@ function AdminDashboard() {
             <section className="admin-statistics-extra">
               <h2>Chỉ số cần theo dõi</h2>
 
-              <p>
+              <p className="admin-extra--locked">
                 <span>Tài khoản bị khóa</span>
                 <strong>{statistics.users.locked}</strong>
               </p>
 
-              <p>
+              <p className="admin-extra--hidden">
                 <span>Tin tuyển dụng đang bị ẩn</span>
                 <strong>{statistics.jobs.hidden}</strong>
               </p>

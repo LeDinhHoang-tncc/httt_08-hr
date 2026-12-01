@@ -6,8 +6,22 @@ import {
     unhideJob,
 } from "../../services/jobService";
 import type { Job } from "../../types/job";
+import ConfirmDialog from "../../components/common/ConfirmDialog";
 
 import "./AdminJobs.css";  
+
+// Nhãn hiển thị cho trạng thái tin; giá trị lạ sẽ hiển thị nguyên văn.
+const JOB_STATUS_LABEL: Record<string, string> = {
+  draft: "Bản nháp",
+  published: "Đang tuyển",
+  completed: "Đã hoàn thành",
+};
+
+const JOB_STATUS_TONE: Record<string, string> = {
+  draft: "neutral",
+  published: "success",
+  completed: "info",
+};
 
 function AdminJobs() {
     const [jobs, setJobs] = useState<Job[]>([]);
@@ -17,6 +31,9 @@ function AdminJobs() {
     const [keyword, setKeyword] = useState("");
     const [jobStatus, setJobStatus] = useState("");
     const [isHidden, setIsHidden] = useState("");
+
+    // Tin đang chờ người dùng xác nhận ẩn / hiện
+    const [pendingToggle, setPendingToggle] = useState<Job | null>(null);
 
     const loadJobs = async () => {
         try {
@@ -48,14 +65,6 @@ function AdminJobs() {
     };
 
     const handleToggleVisibility = async (job: Job) => {
-        const action = job.is_hidden ? "hiện" : "ẩn";
-
-        const confirmed = window.confirm(
-            `Bạn có chắc muốn ${action} tin tuyển dụng "${job.title}"?`
-        );
-
-        if (!confirmed) return;
-
         try {
             setError("");
 
@@ -79,28 +88,45 @@ function AdminJobs() {
         loadJobs();
     }, []);
 
+    const handleConfirmToggle = async () => {
+        if (!pendingToggle) return;
+
+        const job = pendingToggle;
+        setPendingToggle(null);
+
+        await handleToggleVisibility(job);
+    };
+
   return (
     <main className="admin-jobs">
-      <h1>Quản lý tin tuyển dụng</h1>
-
-      <Link
-        to="/admin/dashboard"
-        className="btn-back-dashboard"
-      >
+      <Link to="/admin/dashboard" className="btn-back-dashboard">
         ← Quay về Dashboard Admin
       </Link>
 
-      {error && <p>{error}</p>}
+      <header className="page-header">
+        <h1>Quản lý tin tuyển dụng</h1>
+        <p className="page-subtitle">
+          Tìm, lọc và ẩn hoặc hiện các tin tuyển dụng trên hệ thống.
+        </p>
+      </header>
+
+      {error && (
+        <div className="page-alert" role="alert">
+          <span>{error}</span>
+        </div>
+      )}
 
       <div className="admin-job-filters">
         <input
           type="text"
           placeholder="Tìm theo tên công việc..."
+          aria-label="Tìm theo tên công việc"
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
         />
 
         <select
+          aria-label="Lọc theo trạng thái tin"
           value={jobStatus}
           onChange={(e) => setJobStatus(e.target.value)}
         >
@@ -111,6 +137,7 @@ function AdminJobs() {
         </select>
 
         <select
+          aria-label="Lọc theo trạng thái hiển thị"
           value={isHidden}
           onChange={(e) => setIsHidden(e.target.value)}
         >
@@ -124,44 +151,94 @@ function AdminJobs() {
         </button>
       </div>
 
-      {loading ? (
-        <p>Đang tải danh sách tin tuyển dụng...</p>
-      ) : jobs.length === 0 ? (
-        <p>Không tìm thấy tin tuyển dụng nào.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Vị trí tuyển dụng</th>
-              <th>Công ty</th>
-              <th>Người đăng</th>
-              <th>Trạng thái</th>
-              <th>Hiển thị</th>
-              <th>Thao tác</th>
-            </tr>
-          </thead>
+      <section
+        className="job-list"
+        aria-busy={loading}
+        aria-labelledby="job-list-title"
+      >
+        <h2 id="job-list-title">
+          Danh sách tin tuyển dụng
+          {!loading && <span className="count-badge">{jobs.length}</span>}
+        </h2>
 
-          <tbody>
-            {jobs.map((job) => (
-              <tr key={job.id}>
-                <td>{job.id}</td>
-                <td>{job.title}</td>
-                <td>{job.company_name}</td>
-                <td>{job.created_by}</td>
-                <td>{job.status}</td>
-                <td>
-                <button
-                    type="button"
-                    onClick={() => handleToggleVisibility(job)}>
-                    {job.is_hidden ? "Hiện tin" : "Ẩn tin"}
-                </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+        {loading ? (
+          <p className="list-state">Đang tải danh sách tin tuyển dụng...</p>
+        ) : jobs.length === 0 ? (
+          <p className="list-state">Không tìm thấy tin tuyển dụng nào.</p>
+        ) : (
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Vị trí tuyển dụng</th>
+                  <th>Công ty</th>
+                  <th>Người đăng</th>
+                  <th>Trạng thái</th>
+                  <th>Hiển thị</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {jobs.map((job) => (
+                  <tr key={job.id}>
+                    <td>{job.id}</td>
+                    <td className="job-title">{job.title}</td>
+                    <td>{job.company_name}</td>
+                    <td>{job.created_by}</td>
+                    <td>
+                      <span
+                        className={`badge badge-${
+                          JOB_STATUS_TONE[job.status] ?? "neutral"
+                        }`}
+                      >
+                        {JOB_STATUS_LABEL[job.status] ?? job.status}
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        className={`badge badge-${
+                          job.is_hidden ? "warning" : "success"
+                        }`}
+                      >
+                        {job.is_hidden ? "Đang bị ẩn" : "Đang hiển thị"}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className={job.is_hidden ? "btn-show" : "btn-hide"}
+                        aria-label={`${
+                          job.is_hidden ? "Hiện" : "Ẩn"
+                        } tin ${job.title}`}
+                        onClick={() => setPendingToggle(job)}
+                      >
+                        {job.is_hidden ? "Hiện tin" : "Ẩn tin"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <ConfirmDialog
+        open={pendingToggle !== null}
+        title={
+          pendingToggle?.is_hidden
+            ? "Hiện tin tuyển dụng?"
+            : "Ẩn tin tuyển dụng?"
+        }
+        message={`Bạn có chắc muốn ${
+          pendingToggle?.is_hidden ? "hiện" : "ẩn"
+        } tin tuyển dụng "${pendingToggle?.title ?? ""}"?`}
+        confirmText={pendingToggle?.is_hidden ? "Hiện tin" : "Ẩn tin"}
+        onConfirm={handleConfirmToggle}
+        onCancel={() => setPendingToggle(null)}
+      />
     </main>
   );
 }

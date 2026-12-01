@@ -1,0 +1,156 @@
+.dash-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: saturate(160%) blur(12px);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  border-bottom: 1px solid var(--color-border, #e6e9e7);
+  box-shadow: 0 1px 0 rgba(176, 141, 79, 0.18);
+  font-family: var(--font-main, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+
+.dash-header-inner {
+  min-height: var(--header-height, 72px);
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.dash-logo {
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--color-text, #17211f);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dash-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dash-avatar {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-brand, #0b5d4f);
+  background: var(--color-brand-soft, #e8f1ee);
+  border: 1px solid rgba(176, 141, 79, 0.45);
+  border-radius: 50%;
+}
+
+.dash-user-name {
+  max-width: 220px;
+  margin-right: 4px;
+  padding-right: 14px;
+  font-size: 0.9rem;
+  color: var(--color-muted, #5f6b69);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-right: 1px solid var(--color-border, #e6e9e7);
+}
+
+.dash-user-name strong {
+  font-weight: 600;
+  color: var(--color-text, #17211f);
+}
+
+.dash-link {
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-muted, #5f6b69);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 8px;
+  transition: color 0.2s ease;
+}
+
+.dash-link:hover {
+  color: var(--color-brand, #0b5d4f);
+}
+
+.dash-logout {
+  padding: 8px 20px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-muted, #5f6b69);
+  background: transparent;
+  border: 1px solid var(--color-border, #e6e9e7);
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.dash-logout:hover {
+  color: #b42318;
+  background: #fef3f2;
+  border-color: #f4b9b4;
+}
+
+.dash-logo:focus-visible,
+.dash-link:focus-visible,
+.dash-logout:focus-visible {
+  outline: 3px solid rgba(11, 93, 79, 0.35);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .dash-user-name {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .dash-header-inner {
+    min-height: 60px;
+    padding: 0 16px;
+    gap: 12px;
+  }
+
+  .dash-logo {
+    font-size: 1.1rem;
+  }
+
+  .dash-user {
+    gap: 6px;
+  }
+
+  .dash-avatar {
+    display: none;
+  }
+
+  .dash-link {
+    padding: 6px;
+    font-size: 0.82rem;
+  }
+
+  .dash-logout {
+    padding: 6px 14px;
+    font-size: 0.82rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-link,
+  .dash-logout {
+    transition: none;
+  }
+}

@@ -1,12 +1,17 @@
 /* Dùng các biến màu khai báo trong Header.css */
 
 /* Khung chung: căn khối vào giữa vùng nằm giữa header và footer */
+/* Luôn có thanh cuộn (hoặc chừa chỗ) để trang không bị xô ngang giữa các màn hình */
+html {
+  scrollbar-gutter: stable;
+}
+
 .auth-layout {
   flex: 1; /* chiếm hết chỗ trống, footer dính đáy trang */
   display: flex;
-  align-items: center;
+  align-items: flex-start; /* canh theo mép trên: đổi trang không làm khung nhảy lên xuống */
   justify-content: center;
-  padding: 48px 16px;
+  padding: 40px 16px 56px;
   background-image: radial-gradient(
     ellipse 70% 60% at 50% 0%,
     var(--color-brand-soft, #e6f2ef) 0%,
@@ -21,7 +26,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   width: 100%;
   max-width: 900px;
-  min-height: 580px;
+  min-height: 660px; /* đủ cho trang Đăng ký (cao nhất) nên các trang khác không đổi kích thước khung */
   overflow: hidden;
   background: #ffffff;
   border: 1px solid var(--color-border, #e3e8ee);
@@ -48,17 +53,32 @@
 
 /* Thẻ Login / Register: bỏ viền, bóng, margin riêng vì khối lớn đã là thẻ */
 .auth-form-area > .login-page,
-.auth-form-area > .register-page {
+.auth-form-area > .register-page,
+.auth-form-area > .forgot-page {
   flex: 1;
   min-width: 0;
   width: auto;
   max-width: none;
   margin: 0;
-  padding: 40px 44px;
+  padding: 32px 44px;
   background: transparent;
   border: none;
   border-radius: 0;
   box-shadow: none;
+}
+
+/* Thu gọn khoảng cách để trang Đăng ký (nhiều ô nhất) vừa khung cố định */
+.auth-shell .auth-form-area .auth-logo,
+.auth-shell .auth-form-area .forgot-logo {
+  margin-bottom: 20px;
+}
+
+.auth-shell .auth-form-area h1 {
+  margin-bottom: 18px;
+}
+
+.auth-shell .auth-form-area form {
+  gap: 14px;
 }
 
 /* Công tắc đã có ở tấm phủ nên ẩn dòng "Chưa có tài khoản?" trong form */
@@ -352,7 +372,8 @@
   }
 
   .auth-form-area > .login-page,
-  .auth-form-area > .register-page {
+  .auth-form-area > .register-page,
+  .auth-form-area > .forgot-page {
     padding: 32px 28px;
   }
 }
@@ -364,7 +385,8 @@
   }
 
   .auth-form-area > .login-page,
-  .auth-form-area > .register-page {
+  .auth-form-area > .register-page,
+  .auth-form-area > .forgot-page {
     padding: 24px 20px;
   }
 }

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import "./ChangePassword.css";
 
 function ChangePassword() {
   const navigate = useNavigate();
@@ -78,16 +79,20 @@ function ChangePassword() {
   };
 
   return (
-    <main className="main-container">
-      <section>
+    <div className="change-password-page">
+      <section className="change-password-card">
         <h1>Đổi mật khẩu</h1>
-        <p>Nhập mật khẩu hiện tại và mật khẩu mới của bạn.</p>
+        <p className="change-password-intro">
+          Nhập mật khẩu hiện tại và mật khẩu mới của bạn.
+        </p>
 
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label>Mật khẩu hiện tại</label>
+        <form className="change-password-form" onSubmit={handleSubmit}>
+          <div className="cp-field">
+            <label htmlFor="current-password">Mật khẩu hiện tại</label>
             <input
+              id="current-password"
               type="password"
+              autoComplete="current-password"
               value={currentPassword}
               onChange={(event) =>
                 setCurrentPassword(event.target.value)
@@ -97,10 +102,12 @@ function ChangePassword() {
             />
           </div>
 
-          <div>
-            <label>Mật khẩu mới</label>
+          <div className="cp-field">
+            <label htmlFor="new-password">Mật khẩu mới</label>
             <input
+              id="new-password"
               type="password"
+              autoComplete="new-password"
               value={newPassword}
               onChange={(event) =>
                 setNewPassword(event.target.value)
@@ -109,12 +116,15 @@ function ChangePassword() {
               minLength={8}
               maxLength={128}
             />
+            <small>Tối thiểu 8 ký tự.</small>
           </div>
 
-          <div>
-            <label>Xác nhận mật khẩu mới</label>
+          <div className="cp-field">
+            <label htmlFor="confirm-password">Xác nhận mật khẩu mới</label>
             <input
+              id="confirm-password"
               type="password"
+              autoComplete="new-password"
               value={confirmPassword}
               onChange={(event) =>
                 setConfirmPassword(event.target.value)
@@ -124,23 +134,38 @@ function ChangePassword() {
             />
           </div>
 
-          {error && <p role="alert">{error}</p>}
-          {success && <p role="status">{success}</p>}
+          {error && (
+            <p className="cp-message cp-message-error" role="alert">
+              {error}
+            </p>
+          )}
+          {success && (
+            <p className="cp-message cp-message-success" role="status">
+              {success}
+            </p>
+          )}
 
-          <button type="submit" disabled={loading}>
-            {loading ? "Đang xử lý..." : "Xác nhận đổi mật khẩu"}
-          </button>
+          <div className="cp-actions">
+            <button
+              type="submit"
+              className="cp-btn-primary"
+              disabled={loading}
+            >
+              {loading ? "Đang xử lý..." : "Xác nhận đổi mật khẩu"}
+            </button>
 
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            disabled={loading}
-          >
-            Quay lại
-          </button>
+            <button
+              type="button"
+              className="cp-btn-secondary"
+              onClick={() => navigate(-1)}
+              disabled={loading}
+            >
+              Quay lại
+            </button>
+          </div>
         </form>
       </section>
-    </main>
+    </div>
   );
 }
 

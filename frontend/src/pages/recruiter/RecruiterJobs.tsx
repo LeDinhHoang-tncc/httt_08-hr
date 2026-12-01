@@ -10,6 +10,12 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 
 import "./RecruiterJobs.css";
 
+const JOB_TABS: { key: "published" | "draft" | "completed"; label: string }[] = [
+  { key: "published", label: "Đang tuyển" },
+  { key: "draft", label: "Nháp" },
+  { key: "completed", label: "Kết thúc" },
+];
+
 function getJobStatusLabel(status: Job["status"]): string {
   const statusLabels: Record<string, string> = {
     draft: "Bản nháp",
@@ -132,15 +138,17 @@ function RecruiterJobs() {
   const pendingTitle = pendingAction?.job.title ?? "";
 
   return (
-    <main className="recruiter-jobs-page">
+    <div className="recruiter-jobs-page">
 
       <section className="recruiter-jobs">
-        <Link to="/recruiter/dashboard" className="btn-job-secondary">
-          ← Quay lại Dashboard
-        </Link>
+        <div className="recruiter-jobs-head">
+          <Link to="/recruiter/dashboard" className="recruiter-back">
+            Quay lại Dashboard
+          </Link>
 
-        <h1>Tin tuyển dụng của tôi</h1>
-        
+          <h1>Tin tuyển dụng của tôi</h1>
+        </div>
+
         {loading && <p>Đang tải danh sách tin tuyển dụng...</p>}
 
         {error && <p className="error-message">{error}</p>}
@@ -155,6 +163,7 @@ function RecruiterJobs() {
               <input
                 type="text"
                 placeholder="Tìm kiếm theo tên tin, công ty hoặc địa điểm..."
+                aria-label="Tìm tin tuyển dụng"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -162,31 +171,17 @@ function RecruiterJobs() {
 
             {/* Ba tab trạng thái */}
             <div className="recruiter-job-tabs">
-              <button
-                type="button"
-                className={activeTab === "published" ? "active" : ""}
-                onClick={() => setActiveTab("published")}
-              >
-                Đang tuyển (
-                {jobs.filter((job) => job.status === "published").length})
-              </button>
-              
-              <button
-                type="button"
-                className={activeTab === "draft" ? "active" : ""}
-                onClick={() => setActiveTab("draft")}
-              >
-                Nháp ({jobs.filter((job) => job.status === "draft").length})
-              </button>
-
-              <button
-                type="button"
-                className={activeTab === "completed" ? "active" : ""}
-                onClick={() => setActiveTab("completed")}
-              >
-                Kết thúc (
-                {jobs.filter((job) => job.status === "completed").length})
-              </button>
+              {JOB_TABS.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  className={activeTab === tab.key ? "active" : ""}
+                  onClick={() => setActiveTab(tab.key)}
+                >
+                  {tab.label} (
+                  {jobs.filter((job) => job.status === tab.key).length})
+                </button>
+              ))}
             </div>
 
             {/* Danh sách tin đã lọc */}
@@ -295,7 +290,7 @@ function RecruiterJobs() {
         onConfirm={handleConfirmAction}
         onCancel={() => setPendingAction(null)}
       />
-    </main>
+    </div>
   );
 }
 

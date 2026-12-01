@@ -148,32 +148,56 @@ function EditJob() {
   };
 
   if (loading) {
-    return <p>Đang tải thông tin tin tuyển dụng...</p>;
+    return (
+      <main className="edit-job-page">
+        <p className="loading-text" role="status">
+          Đang tải thông tin tin tuyển dụng...
+        </p>
+      </main>
+    );
   }
 
   if (!job) {
     return (
       <main className="edit-job-page">
-        <p className="error-message">
+        <p className="error-message" role="alert">
           {error || "Không tìm thấy tin tuyển dụng."}
         </p>
-        <Link to="/recruiter/jobs">Quay lại</Link>
+        <Link
+          className="back-link"
+          style={{ marginTop: 16 }}
+          to="/recruiter/jobs"
+        >
+          Quay lại
+        </Link>
       </main>
     );
   }
 
   return (
     <main className="edit-job-page">
-      <div className="edit-job-actions">
-          <Link to="/recruiter/jobs">Quay lại</Link>
-      </div>
-      <h1>Chỉnh sửa tin tuyển dụng</h1>
+      <header className="page-header">
+        <Link className="back-link" to="/recruiter/jobs">
+          Quay lại
+        </Link>
+        <h1>Chỉnh sửa tin tuyển dụng</h1>
+        <p className="page-subtitle">
+          Cập nhật nội dung tin tuyển dụng. Các ô có dấu{" "}
+          <span style={{ color: "#d92d20" }}>*</span> là bắt buộc.
+        </p>
+      </header>
+
       <form className="edit-job-form" onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="title">Tiêu đề công việc</label>
+        <h2 className="form-section">Thông tin cơ bản</h2>
+
+        <div className="field field--full">
+          <label htmlFor="title">
+            Tiêu đề công việc<span className="required">*</span>
+          </label>
           <input
             id="title"
             type="text"
+            placeholder="Ví dụ: Lập trình viên Frontend (React)"
             minLength={3}
             maxLength={200}
             required
@@ -182,11 +206,14 @@ function EditJob() {
           />
         </div>
 
-        <div>
-          <label htmlFor="company_name">Tên công ty</label>
+        <div className="field field--full">
+          <label htmlFor="company_name">
+            Tên công ty<span className="required">*</span>
+          </label>
           <input
             id="company_name"
             type="text"
+            placeholder="Ví dụ: Công ty TNHH ABC"
             minLength={2}
             maxLength={150}
             required
@@ -197,10 +224,15 @@ function EditJob() {
           />
         </div>
 
-        <div>
-          <label htmlFor="description">Mô tả công việc</label>
+        <h2 className="form-section">Nội dung tuyển dụng</h2>
+
+        <div className="field field--full">
+          <label htmlFor="description">
+            Mô tả công việc<span className="required">*</span>
+          </label>
           <textarea
             id="description"
+            placeholder="Mô tả nhiệm vụ, quyền lợi và môi trường làm việc..."
             minLength={10}
             required
             value={form.description}
@@ -210,10 +242,11 @@ function EditJob() {
           />
         </div>
 
-        <div>
+        <div className="field field--full">
           <label htmlFor="requirements">Yêu cầu công việc</label>
           <textarea
             id="requirements"
+            placeholder="Kỹ năng, kinh nghiệm, bằng cấp... (không bắt buộc)"
             value={form.requirements || ""}
             onChange={(e) =>
               handleChange("requirements", e.target.value)
@@ -221,11 +254,16 @@ function EditJob() {
           />
         </div>
 
-        <div>
-          <label htmlFor="location">Địa điểm làm việc</label>
+        <h2 className="form-section">Điều kiện làm việc</h2>
+
+        <div className="field">
+          <label htmlFor="location">
+            Địa điểm làm việc<span className="required">*</span>
+          </label>
           <input
             id="location"
             type="text"
+            placeholder="Ví dụ: TP. Hồ Chí Minh"
             minLength={2}
             maxLength={200}
             required
@@ -234,7 +272,7 @@ function EditJob() {
           />
         </div>
 
-        <div>
+        <div className="field">
           <label htmlFor="employment_type">Loại hình làm việc</label>
           <select
             id="employment_type"
@@ -250,31 +288,41 @@ function EditJob() {
           </select>
         </div>
 
-        <div>
-          <label htmlFor="salary_min">Lương tối thiểu</label>
-          <input
-            id="salary_min"
-            type="number"
-            min="0"
-            step="any"
-            value={salaryMin}
-            onChange={(e) => setSalaryMin(e.target.value)}
-          />
+        <div className="field">
+          <label htmlFor="salary_min">Lương tối thiểu (USD)</label>
+          <div className="input-affix">
+            <span aria-hidden="true">$</span>
+            <input
+              id="salary_min"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="0"
+              value={salaryMin}
+              onChange={(e) => setSalaryMin(e.target.value)}
+            />
+          </div>
         </div>
 
-        <div>
-          <label htmlFor="salary_max">Lương tối đa</label>
-          <input
-            id="salary_max"
-            type="number"
-            min="0"
-            step="any"
-            value={salaryMax}
-            onChange={(e) => setSalaryMax(e.target.value)}
-          />
+        <div className="field">
+          <label htmlFor="salary_max">Lương tối đa (USD)</label>
+          <div className="input-affix">
+            <span aria-hidden="true">$</span>
+            <input
+              id="salary_max"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="0"
+              value={salaryMax}
+              onChange={(e) => setSalaryMax(e.target.value)}
+            />
+          </div>
         </div>
 
-        <div>
+        <h2 className="form-section">Trạng thái</h2>
+
+        <div className="field field--full">
           <label htmlFor="status">Trạng thái tin tuyển dụng</label>
           <select
             id="status"
@@ -287,15 +335,23 @@ function EditJob() {
           </select>
 
           {job.status === "completed" && (
-            <p>Tin đã kết thúc nên không thể thay đổi trạng thái.</p>
+            <p className="field-hint">
+              Tin đã kết thúc nên không thể thay đổi trạng thái.
+            </p>
           )}
         </div>
 
-        {error && <p className="error-message">{error}</p>}
+        {error && (
+          <p className="error-message" role="alert">
+            {error}
+          </p>
+        )}
+
         <div className="edit-job-actions">
           <button type="submit" disabled={saving}>
             {saving ? "Đang lưu..." : "Lưu thay đổi"}
           </button>
+          <Link to="/recruiter/jobs">Hủy</Link>
         </div>
       </form>
     </main>

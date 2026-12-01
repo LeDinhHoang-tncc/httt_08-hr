@@ -8,15 +8,16 @@
   color: var(--color-text, #1f2a37);
 }
 
-/* Trang tổng quan: xếp dọc để đưa "Truy cập nhanh" lên ngay dưới tiêu đề.
+/* Trang tổng quan: xếp dọc các khối theo đúng thứ tự trong JSX.
    Dùng :has() để không ảnh hưởng trang danh sách tin cũng dùng class này. */
-.recruiter-dashboard:has(> .dashboard-header) {
+.recruiter-dashboard:has(> .dashboard-header),
+.recruiter-dashboard--loading {
   display: flex;
   flex-direction: column;
   gap: 36px;
 }
 
-/* Đang tải / lỗi (chữ trần nằm trong trang) */
+/* Lỗi tải (chữ trần nằm trong trang) */
 .recruiter-dashboard > p {
   margin: 0;
   padding: 20px 24px;
@@ -32,10 +33,22 @@
   border: 1px solid #f4b9b4;
 }
 
+/* Chữ chỉ dành cho trình đọc màn hình */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------- Tiêu đề trang: khối chào nền xanh ---------- */
 
 .dashboard-header {
-  order: -2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -100,11 +113,6 @@
   letter-spacing: -0.01em;
 }
 
-/* Khối thứ 3 "Truy cập nhanh" lên ngay dưới tiêu đề trang */
-.dashboard-section:nth-of-type(3) {
-  order: -1;
-}
-
 /* ---------- Truy cập nhanh ---------- */
 
 .dashboard-actions {
@@ -113,25 +121,56 @@
   gap: 12px;
 }
 
-.dashboard-actions a {
+.dashboard-action {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px;
-  font-size: 0.98rem;
-  font-weight: 600;
-  line-height: 1.4;
+  gap: 14px;
+  padding: 16px 18px;
   color: var(--color-text, #1f2a37);
   text-decoration: none;
   background: #ffffff;
   border: 1px solid var(--color-border, #e3e8ee);
   border-radius: 12px;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+/* Ô biểu tượng */
+.dashboard-action-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  color: var(--color-brand, #0e6b5c);
+  background: var(--color-brand-soft, #e6f2ef);
+  border-radius: 10px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dashboard-action-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dashboard-action-text strong {
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dashboard-action-text span {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--color-muted, #5b6776);
 }
 
 /* Mũi tên bên phải */
-.dashboard-actions a::after {
+.dashboard-action::after {
   content: "\2192";
   flex: none;
   font-size: 1.2rem;
@@ -140,36 +179,47 @@
   transition: color 0.15s ease, transform 0.15s ease;
 }
 
-.dashboard-actions a:hover {
+.dashboard-action:hover {
   border-color: var(--color-brand, #0e6b5c);
+  box-shadow: 0 4px 14px rgba(15, 25, 35, 0.07);
+  transform: translateY(-1px);
 }
 
-.dashboard-actions a:hover::after {
+.dashboard-action:hover::after {
   color: var(--color-brand, #0e6b5c);
   transform: translateX(4px);
 }
 
 /* "Tạo tin tuyển dụng": hành động chính, nền xanh đặc */
-.dashboard-actions a:nth-child(2) {
+.dashboard-action--primary {
   color: #ffffff;
   background: var(--color-brand, #0e6b5c);
   border-color: var(--color-brand, #0e6b5c);
 }
 
-.dashboard-actions a:nth-child(2)::after {
+.dashboard-action--primary .dashboard-action-icon {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.dashboard-action--primary .dashboard-action-text span {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.dashboard-action--primary::after {
   color: rgba(255, 255, 255, 0.8);
 }
 
-.dashboard-actions a:nth-child(2):hover {
+.dashboard-action--primary:hover {
   background: var(--color-brand-dark, #0a5247);
   border-color: var(--color-brand-dark, #0a5247);
 }
 
-.dashboard-actions a:nth-child(2):hover::after {
+.dashboard-action--primary:hover::after {
   color: #ffffff;
 }
 
-.dashboard-actions a:focus-visible {
+.dashboard-action:focus-visible {
   outline: 3px solid rgba(14, 107, 92, 0.35);
   outline-offset: 2px;
 }
@@ -182,12 +232,12 @@
 }
 
 /* Tin tuyển dụng: ô "Tổng" một hàng, 4 ô trạng thái bên dưới */
-.dashboard-section:nth-of-type(1) .dashboard-stats {
+.dashboard-stats--jobs {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 /* Hồ sơ ứng tuyển: ô "Tổng" một hàng, 6 ô trạng thái bên dưới */
-.dashboard-section:nth-of-type(2) .dashboard-stats {
+.dashboard-stats--applications {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
@@ -236,7 +286,7 @@
 }
 
 /* Ô "Tổng": chiếm cả hàng, nền xanh nhạt, chữ lớn */
-.stat-card:first-child {
+.stat-card--total {
   grid-column: 1 / -1;
   flex-direction: row;
   align-items: center;
@@ -246,52 +296,109 @@
   border-color: #cfe7e1;
 }
 
-.stat-card:first-child h3 {
+.stat-card--total h3 {
   font-size: 0.98rem;
   font-weight: 600;
   color: var(--color-brand-dark, #0a5247);
 }
 
-.stat-card:first-child h3::before {
+.stat-card--total h3::before {
   display: none;
 }
 
-.stat-card:first-child p {
+.stat-card--total p {
   font-size: 2.2rem;
   color: var(--color-brand, #0e6b5c);
 }
 
 /* Màu chấm theo trạng thái: tin tuyển dụng */
-.dashboard-section:nth-of-type(1) .stat-card:nth-child(2) { --accent: #0e6b5c; } /* Đang tuyển dụng */
-.dashboard-section:nth-of-type(1) .stat-card:nth-child(3) { --accent: #9aa5b1; } /* Bản nháp */
-.dashboard-section:nth-of-type(1) .stat-card:nth-child(4) { --accent: #5b7cfa; } /* Đã kết thúc */
-.dashboard-section:nth-of-type(1) .stat-card:nth-child(5) { --accent: #f2b441; } /* Đang bị ẩn */
+.stat-card--published { --accent: #0e6b5c; }
+.stat-card--draft { --accent: #9aa5b1; }
+.stat-card--completed { --accent: #5b7cfa; }
+.stat-card--hidden { --accent: #f2b441; }
 
 /* Màu chấm theo trạng thái: hồ sơ ứng tuyển */
-.dashboard-section:nth-of-type(2) .stat-card:nth-child(2) { --accent: #5b7cfa; } /* Đã nộp */
-.dashboard-section:nth-of-type(2) .stat-card:nth-child(3) { --accent: #f2b441; } /* Đang xem xét */
-.dashboard-section:nth-of-type(2) .stat-card:nth-child(4) { --accent: #8b6cf6; } /* Phỏng vấn */
-.dashboard-section:nth-of-type(2) .stat-card:nth-child(5) { --accent: #0e6b5c; } /* Được chấp nhận */
-.dashboard-section:nth-of-type(2) .stat-card:nth-child(6) { --accent: #e5645b; } /* Bị từ chối */
-.dashboard-section:nth-of-type(2) .stat-card:nth-child(7) { --accent: #9aa5b1; } /* Đã rút đơn */
+.stat-card--submitted { --accent: #5b7cfa; }
+.stat-card--reviewing { --accent: #f2b441; }
+.stat-card--interview { --accent: #8b6cf6; }
+.stat-card--accepted { --accent: #0e6b5c; }
+.stat-card--rejected { --accent: #e5645b; }
+.stat-card--withdrawn { --accent: #9aa5b1; }
+
+/* ---------- Khung xương khi đang tải ---------- */
+
+.dashboard-skeleton {
+  background: linear-gradient(
+    90deg,
+    #eceff3 25%,
+    #f6f8fa 50%,
+    #eceff3 75%
+  );
+  background-size: 200% 100%;
+  border-radius: 12px;
+  animation: dashboard-shimmer 1.4s ease-in-out infinite;
+}
+
+.dashboard-skeleton--header {
+  height: 118px;
+  border-radius: 14px;
+}
+
+.dashboard-skeleton--action {
+  height: 76px;
+}
+
+.dashboard-skeleton--card {
+  height: 84px;
+}
+
+.dashboard-skeleton-row {
+  display: grid;
+  gap: 12px;
+}
+
+.dashboard-skeleton-row--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dashboard-skeleton-row--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.dashboard-skeleton-row--6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+@keyframes dashboard-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
 
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1000px) {
-  .dashboard-section:nth-of-type(2) .dashboard-stats {
+  .dashboard-stats--applications,
+  .dashboard-skeleton-row--6 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 800px) {
-  .dashboard-actions {
+  .dashboard-actions,
+  .dashboard-skeleton-row--3 {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 700px) {
-  .dashboard-section:nth-of-type(1) .dashboard-stats,
-  .dashboard-section:nth-of-type(2) .dashboard-stats {
+  .dashboard-stats--jobs,
+  .dashboard-stats--applications,
+  .dashboard-skeleton-row--4,
+  .dashboard-skeleton-row--6 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -302,7 +409,8 @@
     padding: 0 16px;
   }
 
-  .recruiter-dashboard:has(> .dashboard-header) {
+  .recruiter-dashboard:has(> .dashboard-header),
+  .recruiter-dashboard--loading {
     gap: 28px;
   }
 
@@ -313,25 +421,36 @@
     border-radius: 12px;
   }
 
-  .stat-card:first-child {
+  .stat-card--total {
     padding: 16px 18px;
   }
 
-  .stat-card:first-child p {
+  .stat-card--total p {
     font-size: 1.9rem;
   }
 }
 
 @media (max-width: 380px) {
-  .dashboard-section:nth-of-type(1) .dashboard-stats,
-  .dashboard-section:nth-of-type(2) .dashboard-stats {
+  .dashboard-stats--jobs,
+  .dashboard-stats--applications,
+  .dashboard-skeleton-row--4,
+  .dashboard-skeleton-row--6 {
     grid-template-columns: 1fr;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-actions a,
-  .dashboard-actions a::after {
+  .dashboard-action,
+  .dashboard-action::after,
+  .dashboard-action-icon {
     transition: none;
+  }
+
+  .dashboard-action:hover {
+    transform: none;
+  }
+
+  .dashboard-skeleton {
+    animation: none;
   }
 }

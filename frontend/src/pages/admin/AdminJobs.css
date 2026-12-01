@@ -3,42 +3,18 @@
 .admin-jobs {
   width: 100%;
   max-width: 1200px;
-  margin: 32px auto 56px; /* footer tự dính đáy nhờ margin-top:auto */
+  margin: 28px auto 56px; /* footer tự dính đáy nhờ margin-top:auto */
   padding: 0 24px;
   color: var(--color-text, #1f2a37);
 }
 
-.admin-jobs h1 {
-  margin: 0 0 8px;
-  font-size: 1.7rem;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-}
-
-/* Thông báo đang tải / lỗi / không có dữ liệu (chữ trần nằm trong trang) */
-.admin-jobs > p {
-  margin: 0 0 20px;
-  padding: 16px 22px;
-  color: var(--color-muted, #5b6776);
-  background: #ffffff;
-  border: 1px dashed var(--color-border, #e3e8ee);
-  border-radius: 10px;
-}
-
-.admin-jobs > p.error-message {
-  color: #b42318;
-  background: #fef3f2;
-  border: 1px solid #f4b9b4;
-}
-
-/* ---------- Link quay về Dashboard ---------- */
+/* ---------- Đầu trang ---------- */
 
 .admin-jobs .btn-back-dashboard {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
+  padding: 4px 0;
   font-size: 0.9rem;
   font-weight: 500;
   color: var(--color-muted, #5b6776);
@@ -54,6 +30,43 @@
   outline: 3px solid rgba(14, 107, 92, 0.35);
   outline-offset: 3px;
   border-radius: 4px;
+}
+
+.admin-jobs .page-header {
+  margin-bottom: 24px;
+}
+
+.admin-jobs h1 {
+  margin: 0 0 6px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.admin-jobs .page-subtitle {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-muted, #5b6776);
+}
+
+/* ---------- Thông báo lỗi ---------- */
+
+.page-alert {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #b42318;
+  background: #fef3f2;
+  border: 1px solid #f4b9b4;
+  border-left: 4px solid #b42318;
+  border-radius: 8px;
 }
 
 /* ---------- Thanh tìm kiếm / lọc ---------- */
@@ -84,7 +97,10 @@
 .admin-job-filters input {
   flex: 1 1 240px;
   min-width: 0;
-  padding: 0 14px;
+  padding: 0 14px 0 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6776' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 14px center;
 }
 
 .admin-job-filters input::placeholder {
@@ -110,7 +126,7 @@
 .admin-job-filters select:focus {
   outline: none;
   border-color: var(--color-brand, #0e6b5c);
-  box-shadow: 0 0 0 3px rgba(14, 107, 92, 0.15);
+  box-shadow: 0 0 0 3px rgba(14, 107, 92, 0.2);
 }
 
 /* Nút "Tìm kiếm" */
@@ -137,24 +153,62 @@
   outline-offset: 2px;
 }
 
-/* ---------- Bảng ---------- */
+/* ---------- Khung chứa bảng ---------- */
 
-.admin-jobs > table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  overflow: hidden;
-  font-size: 0.9rem;
+.job-list {
   background: #ffffff;
   border: 1px solid var(--color-border, #e3e8ee);
   border-radius: 12px;
+  overflow: hidden;
 }
 
-.admin-jobs > table th {
-  padding: 12px 16px;
-  font-size: 0.78rem;
+.job-list h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 16px 22px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  border-bottom: 1px solid var(--color-border, #e3e8ee);
+}
+
+.count-badge {
+  min-width: 26px;
+  padding: 2px 9px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-brand, #0e6b5c);
+  background: rgba(14, 107, 92, 0.1);
+  border-radius: 999px;
+}
+
+/* Đang tải / không có dữ liệu */
+.job-list .list-state {
+  margin: 0;
+  padding: 48px 22px;
+  text-align: center;
+  color: var(--color-muted, #5b6776);
+}
+
+.table-scroll {
+  overflow-x: auto; /* màn hình hẹp thì bảng cuộn ngang trong khung */
+}
+
+.job-list table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.job-list th {
+  padding: 11px 16px;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
   text-align: left;
   white-space: nowrap;
   color: var(--color-muted, #5b6776);
@@ -162,78 +216,124 @@
   border-bottom: 1px solid var(--color-border, #e3e8ee);
 }
 
-.admin-jobs > table td {
-  padding: 13px 16px;
+.job-list td {
+  padding: 14px 16px;
   vertical-align: middle;
   line-height: 1.45;
   overflow-wrap: anywhere;
-  border-bottom: 1px solid var(--color-border, #e3e8ee);
+  border-top: 1px solid var(--color-border, #e3e8ee);
 }
 
-.admin-jobs > table tbody tr:last-child td {
-  border-bottom: none;
+.job-list tbody tr:first-child td {
+  border-top: none;
 }
 
-.admin-jobs > table tbody tr:hover {
+.job-list tbody tr:hover {
   background: #fafbfc;
 }
 
 /* Cột ID: nhỏ, màu nhạt */
-.admin-jobs > table th:first-child,
-.admin-jobs > table td:first-child {
-  width: 60px;
+.job-list th:first-child,
+.job-list td:first-child {
+  width: 64px;
   padding-left: 22px;
 }
 
-.admin-jobs > table td:first-child {
+.job-list td:first-child {
+  font-variant-numeric: tabular-nums;
   color: var(--color-muted, #5b6776);
 }
 
-/* Cột cuối chứa nút: không xuống dòng */
-.admin-jobs > table td:last-child {
+/* Tên vị trí nổi bật hơn các cột còn lại */
+.job-list td.job-title {
+  min-width: 200px;
+  font-weight: 600;
+}
+
+/* Cột Thao tác nằm sát phải */
+.job-list th:last-child,
+.job-list td:last-child {
+  padding-right: 22px;
+  text-align: right;
   white-space: nowrap;
 }
 
-/* Tiêu đề "Thao tác" chưa có ô dữ liệu tương ứng trong file tsx
-   (7 tiêu đề, 6 ô mỗi hàng) nên ẩn đi để bảng không bị lệch cột.
-   Khi thêm cột Thao tác vào tsx thì xóa quy tắc này. */
-.admin-jobs > table th:last-child {
-  display: none;
+/* ---------- Nhãn trạng thái ---------- */
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  border-radius: 999px;
 }
 
-/* Nút "Ẩn tin" / "Hiện tin": viền trung tính, rê chuột thì sang xanh */
-.admin-jobs > table td button {
+.badge-neutral {
+  color: #3d4856;
+  background: #eef1f5;
+}
+
+.badge-success {
+  color: #0a5247;
+  background: #dcf3ee;
+}
+
+.badge-info {
+  color: #1d4e89;
+  background: #e1edfb;
+}
+
+.badge-warning {
+  color: #8a5300;
+  background: #fdf0d5;
+}
+
+/* ---------- Nút Ẩn tin / Hiện tin ---------- */
+
+.job-list td button {
   padding: 6px 14px;
   font-family: inherit;
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--color-text, #1f2a37);
-  background: #ffffff;
-  border: 1.5px solid var(--color-border, #e3e8ee);
   border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease,
     border-color 0.15s ease;
 }
 
-.admin-jobs > table td button:hover {
-  color: var(--color-brand, #0e6b5c);
-  background: var(--color-brand-soft, #e6f2ef);
-  border-color: var(--color-brand, #0e6b5c);
-}
-
-.admin-jobs > table td button:focus-visible {
+.job-list td button:focus-visible {
   outline: 3px solid rgba(14, 107, 92, 0.35);
   outline-offset: 2px;
 }
 
-/* Màn hình hẹp: bảng cuộn ngang thay vì làm vỡ trang */
-@media (max-width: 900px) {
-  .admin-jobs > table {
-    display: block;
-    overflow-x: auto;
-  }
+/* Ẩn tin: viền trung tính, rê chuột thì sang màu cảnh báo nhẹ */
+.job-list .btn-hide {
+  color: var(--color-text, #1f2a37);
+  background: #ffffff;
+  border: 1.5px solid var(--color-border, #e3e8ee);
 }
+
+.job-list .btn-hide:hover {
+  color: #8a5300;
+  background: #fdf0d5;
+  border-color: #e8c27a;
+}
+
+/* Hiện tin: nút chính màu thương hiệu */
+.job-list .btn-show {
+  color: #ffffff;
+  background: var(--color-brand, #0e6b5c);
+  border: 1.5px solid var(--color-brand, #0e6b5c);
+}
+
+.job-list .btn-show:hover {
+  background: var(--color-brand-dark, #0a5247);
+  border-color: var(--color-brand-dark, #0a5247);
+}
+
+/* ---------- Responsive & giảm chuyển động ---------- */
 
 @media (max-width: 600px) {
   .admin-job-filters select,
@@ -241,8 +341,6 @@
     flex: 1 1 100%;
   }
 }
-
-/* ---------- Responsive ---------- */
 
 @media (max-width: 640px) {
   .admin-jobs {
@@ -253,6 +351,10 @@
   .admin-jobs h1 {
     font-size: 1.4rem;
   }
+
+  .job-list h2 {
+    padding: 14px 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -260,7 +362,7 @@
   .admin-job-filters input,
   .admin-job-filters select,
   .admin-job-filters button,
-  .admin-jobs > table td button {
+  .job-list td button {
     transition: none;
   }
 }

@@ -30,9 +30,9 @@ function getAvailableStatuses(
   status: ApplicationStatus
 ): ApplicationStatus[] {
   const transitions: Record<ApplicationStatus, ApplicationStatus[]> = {
-    submitted: ["reviewing", "interview", "rejected"],
-    reviewing: ["interview", "accepted", "rejected"],
-    interview: ["accepted", "rejected"],
+    submitted: ["reviewing"],
+    reviewing: ["interview", "rejected"],
+    interview: [],
     accepted: [],
     rejected: [],
     withdrawn: [],
@@ -211,101 +211,154 @@ function RecruiterApplicationDetail() {
 
   if (loading) {
     return (
-      <main className="recruiter-application-detail">
+      <div className="recruiter-application-detail">
         Đang tải chi tiết hồ sơ...
-      </main>
+      </div>
     );
   }
 
   if (error || !application) {
     return (
-      <main className="recruiter-application-detail">
+      <div className="recruiter-application-detail">
         <p className="error-message">
           {error || "Không tìm thấy đơn ứng tuyển."}
         </p>
 
-        <Link to={`/recruiter/jobs/${jobId}/applications`}>
+        <Link
+          to={`/recruiter/jobs/${jobId}/applications`}
+          className="application-detail-back"
+        >
           Quay lại danh sách đơn ứng tuyển
         </Link>
-      </main>
+      </div>
     );
   }
 
   const availableStatuses = getAvailableStatuses(application.status);
 
   return (
-    <main className="recruiter-application-detail">
-      <Link to={`/recruiter/jobs/${jobId}/applications`}>
+    <div className="recruiter-application-detail">
+      <Link
+        to={`/recruiter/jobs/${jobId}/applications`}
+        className="application-detail-back"
+      >
         Quay lại danh sách đơn ứng tuyển
       </Link>
 
-      <section className="recruiter-application-info">
-        <h1>Chi tiết hồ sơ ứng tuyển #{application.id}</h1>
+      <header className="application-detail-header">
+        <div>
+          <h1>Chi tiết hồ sơ ứng tuyển #{application.id}</h1>
+          <p className="application-detail-sub">
+            {application.candidate.full_name} · {application.job.title}
+          </p>
+        </div>
 
-        <h2>Thông tin ứng viên</h2>
+        <span
+          className={`application-detail-status application-detail-status--${application.status}`}
+        >
+          {getStatusLabel(application.status)}
+        </span>
+      </header>
 
-        <p>Họ tên: {application.candidate.full_name}</p>
-        <p>Email: {application.candidate.email}</p>
+      <div className="application-detail-layout">
+        <div className="application-detail-main">
+          <section className="application-card recruiter-application-info">
+            <div className="application-group">
+              <h2>Thông tin ứng viên</h2>
+              <dl className="application-fields">
+                <div>
+                  <dt>Họ tên</dt>
+                  <dd>{application.candidate.full_name}</dd>
+                </div>
+                <div>
+                  <dt>Email</dt>
+                  <dd>{application.candidate.email}</dd>
+                </div>
+              </dl>
+            </div>
 
-        <h2>Thông tin công việc</h2>
+            <div className="application-group">
+              <h2>Thông tin công việc</h2>
+              <dl className="application-fields">
+                <div>
+                  <dt>Vị trí</dt>
+                  <dd>{application.job.title}</dd>
+                </div>
+                <div>
+                  <dt>Công ty</dt>
+                  <dd>{application.job.company_name}</dd>
+                </div>
+              </dl>
+            </div>
 
-        <p>Vị trí: {application.job.title}</p>
-        <p>Công ty: {application.job.company_name}</p>
+            <div className="application-group">
+              <h2>Thông tin đơn ứng tuyển</h2>
+              <dl className="application-fields">
+                <div>
+                  <dt>Trạng thái</dt>
+                  <dd>{getStatusLabel(application.status)}</dd>
+                </div>
+                <div>
+                  <dt>Ngày ứng tuyển</dt>
+                  <dd>
+                    {new Date(application.created_at).toLocaleString("vi-VN")}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </section>
 
-        <h2>Thông tin đơn ứng tuyển</h2>
+          <section className="application-card application-cv">
+            <h2>CV ứng tuyển</h2>
 
-        <p>
-          Trạng thái: {getStatusLabel(application.status)}
-        </p>
+            <p className="application-cv-file">
+              {application.original_filename || "Chưa có CV"}
+            </p>
 
-        <p>
-          Ngày ứng tuyển:{" "}
-          {new Date(application.created_at).toLocaleString("vi-VN")}
-        </p>
+            {application.resume_url && (
+              <div className="application-cv-buttons">
+                <button
+                  type="button"
+                  className="application-cv-download"
+                  onClick={handleDownloadCV}
+                >
+                  Tải CV
+                </button>
 
-        <h3>CV ứng tuyển</h3>
+                <div className="application-cv-preview">
+                  <button
+                    type="button"
+                    onClick={handleViewCV}
+                    disabled={cvLoading}
+                  >
+                    {cvLoading ? "Đang tải CV..." : "Xem CV trực tiếp"}
+                  </button>
+                </div>
+              </div>
+            )}
 
-        <p>
-          Tên file: {application.original_filename || "Chưa có CV"}
-        </p>
-
-        {application.resume_url && (
-          <button type="button" onClick={handleDownloadCV}>
-            Tải CV
-          </button>
-        )}
-
-        {application.resume_url && (
-          <div className="application-cv-preview">
-            <button
-              type="button"
-              onClick={handleViewCV}
-              disabled={cvLoading}
-            >
-              {cvLoading ? "Đang tải CV..." : "Xem CV trực tiếp"}
-            </button>
-
-            {cvError && (
+            {application.resume_url && cvError && (
               <p className="error-message">{cvError}</p>
             )}
 
-            {cvUrl && (
+            {application.resume_url && cvUrl && (
               <iframe
                 src={cvUrl}
                 title={`CV của ${application.candidate.full_name}`}
                 className="application-cv-frame"
               />
             )}
-          </div>
-        )}
-        <h3>Thư giới thiệu</h3>
+          </section>
 
-        <p>
-          {application.cover_letter || "Không có thư giới thiệu."}
-        </p>
-      </section>
+          <section className="application-card application-cover-letter">
+            <h2>Thư giới thiệu</h2>
 
-      <section className="recruiter-application-actions">
+            <p>{application.cover_letter || "Không có thư giới thiệu."}</p>
+          </section>
+        </div>
+
+        <aside className="application-detail-side">
+      <section className="application-process">
         <h2>Xử lý hồ sơ</h2>
 
         {availableStatuses.length > 0 ? (
@@ -341,10 +394,16 @@ function RecruiterApplicationDetail() {
               {saving ? "Đang cập nhật..." : "Cập nhật trạng thái"}
             </button>
           </>
+        ) : application.status === "interview" ? (
+          <p>
+            Hồ sơ đang trong quá trình phỏng vấn.
+            Vui lòng cập nhật kết quả tại chức năng Quản lý phỏng vấn.
+          </p>
         ) : (
-          <p>Hồ sơ đã kết thúc vòng đời, không thể thay đổi trạng thái.</p>
+          <p>
+            Hồ sơ đã kết thúc vòng đời, không thể thay đổi trạng thái.
+          </p>
         )}
-
         {actionError && (
           <p className="error-message">{actionError}</p>
         )}
@@ -353,6 +412,8 @@ function RecruiterApplicationDetail() {
           <p className="success-message">{successMessage}</p>
         )}
       </section>
+        </aside>
+      </div>
 
       <ConfirmDialog
         open={showStatusConfirm}
@@ -376,7 +437,7 @@ function RecruiterApplicationDetail() {
         onConfirm={() => setAlertMessage("")}
         onCancel={() => setAlertMessage("")}
       />
-    </main>
+    </div>
   );
 }
 

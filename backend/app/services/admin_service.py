@@ -7,14 +7,7 @@ from app.models.job import Job
 from app.models.application import Application
 
 
-def search_users(
-    db: Session,
-    keyword: str | None = None,
-    role: str | None = None,
-    is_active: bool | None = None,
-    page: int = 1,
-    page_size: int = 10,
-) -> tuple[list[User], int]:
+def search_users( db: Session, keyword: str | None = None, role: str | None = None, is_active: bool | None = None, page: int = 1, page_size: int = 10,) -> tuple[list[User], int]:
     """Tìm kiếm và lọc danh sách tài khoản."""
 
     query = select(User)
@@ -50,16 +43,20 @@ def search_users(
 
     return list(users), total
 
-def get_pending_recruiters(
-    db: Session,
-    page: int = 1,
-    page_size: int = 10,
-) -> tuple[list[User], int]:
+
+def get_pending_recruiters( db: Session, keyword: str | None = None, page: int = 1, page_size: int = 10,) -> tuple[list[User], int]:
     """Lấy danh sách tài khoản đang chờ duyệt Recruiter."""
 
     query = select(User).where(
         User.recruiter_status == "pending"
     )
+
+    if keyword and keyword.strip():
+        search = f"%{keyword.strip()}%"
+        query = query.where(
+            (User.full_name.ilike(search))
+            | (User.email.ilike(search))
+        )
 
     count_query = select(func.count()).select_from(
         query.subquery()
@@ -78,11 +75,7 @@ def get_pending_recruiters(
     return list(users), total
 
 
-def review_recruiter_request(
-    db: Session,
-    user_id: int,
-    approved: bool,
-) -> User:
+def review_recruiter_request( db: Session, user_id: int, approved: bool,) -> User:
     """Admin duyệt hoặc từ chối yêu cầu Recruiter."""
 
     user = db.get(User, user_id)
@@ -109,12 +102,7 @@ def review_recruiter_request(
 
     return user
 
-def update_user_status(
-    db: Session,
-    current_admin: User,
-    user_id: int,
-    is_active: bool,
-) -> User:
+def update_user_status( db: Session, current_admin: User, user_id: int, is_active: bool,) -> User:
     """Admin khóa hoặc mở khóa tài khoản Candidate/Recruiter."""
 
     user = db.get(User, user_id)

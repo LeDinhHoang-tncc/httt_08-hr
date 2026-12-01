@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import "./Header.css";
@@ -17,8 +16,8 @@ function Header() {
     <header className="header">
       <div className="header-container">
         <Link to="/" className="logo">
-          <img src={heroImage} alt="Hero" />
-          HR Recruitment
+          <img className="logo-img" src={heroImage} alt="" />
+          <span className="logo-text">HR Recruitment</span>
         </Link>
 
         <nav className="nav">
@@ -29,13 +28,13 @@ function Header() {
           {isAuthenticated && user ? (
             <>
               <span className="user-name">
-                Xin chào, {user.full_name}
+                Xin chào, <strong>{user.full_name}</strong>
               </span>
-              <Link to="/account/change-password">
+              <Link to="/account/change-password" className="btn-password">
                 Đổi mật khẩu
               </Link>
               {user.role === "candidate" && (
-              <Link to="/candidate/dashboard" className="btn-dashboard">
+                <Link to="/candidate/dashboard" className="btn-dashboard">
                   Dashboard ứng viên
                 </Link>
               )}
@@ -62,7 +61,6 @@ function Header() {
               <Link to="/login" className="btn-login">
                 Đăng nhập
               </Link>
-
               <Link to="/register" className="btn-register">
                 Đăng ký
               </Link>
