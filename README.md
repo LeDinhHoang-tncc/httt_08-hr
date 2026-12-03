@@ -172,7 +172,7 @@ pip install -r requirements.txt
 ```
 
 Nếu dự án không có `requirements.txt`, cần xem tệp quản lý phụ thuộc
-hiện có của backend và cài đặt theo tệp đó; không tự tạo danh sách thư
+hiện có của backend và cài đặt theo tệp đó không tự tạo danh sách thư
 viện thay thế khi chưa kiểm tra mã nguồn.
 
 Chạy migration để tạo/cập nhật cấu trúc cơ sở dữ liệu:
