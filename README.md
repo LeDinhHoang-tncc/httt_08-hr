@@ -13,11 +13,6 @@ API và frontend cung cấp giao diện tương tác. Người dùng được ph
 theo ba vai trò chính: **Ứng viên (Candidate)**, **Nhà tuyển dụng
 (Recruiter)** và **Quản trị viên (Admin)**.
 
-> **Lưu ý về phạm vi:** Tên đề tài ban đầu có đề cập đến việc tích hợp
-> API trích xuất dữ liệu từ CV và tin tuyển dụng. Do giới hạn thời gian
-> thực hiện, chức năng trích xuất tự động này chưa được triển khai trong
-> phiên bản hiện tại. Tài liệu này chỉ mô tả các chức năng đã xây dựng
-> việc trích xuất tự động được xem là hướng phát triển trong tương lai.
 
 ### 1.2. Công nghệ sử dụng
 
